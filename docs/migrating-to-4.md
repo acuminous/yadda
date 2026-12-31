@@ -25,6 +25,8 @@ steps(scenario, (step, done) => yadda.run(step, { state }, done));
 
 Switch to a single `ctx`, as above, and replace `ctx.state.wall` with `ctx.wall` when convenient. If you listen for [events](events.md), `event.data.ctx` is also now the shared context, rather than a copy.
 
+Yadda adds properties to the context, so it must not be frozen.
+
 ## `ctx.step` is an object
 
 `ctx.step` was the text of the current step, unless you had set it yourself. It is now an object describing the current step, and Yadda always sets it.
@@ -39,7 +41,7 @@ If a step runs other steps by calling `yadda.run(steps, ctx, next)`, those steps
 
 `define`, `given`, `when` and `then` accepted a context as their third argument, which was only visible to that step. The options have taken its place.
 
-**Who is affected:** anyone who passes a third or fourth argument. Yadda will throw an error, naming the step.
+**Who is affected:** anyone who passes a context as the third argument, or options as the fourth. Yadda will throw an error, naming the step.
 
 **What to do:** if you passed an empty context in order to set the mode, remove it:
 

@@ -24,7 +24,7 @@ Running the above from a [Node.js](https://nodejs.org/) shell (after installing 
 npm install --save-dev yadda
 ```
 
-Yadda 3.0 requires **Node.js >= 20** and is **Node-only** — the in-browser bundles that shipped with 2.x were removed. If you are upgrading, see [Migrating to 3.0](migrating-to-3.md).
+Yadda requires **Node.js >= 20** and is **Node-only** — the in-browser bundles that shipped with 2.x were removed. If you are upgrading, see [Migrating to 4.0](migrating-to-4.md) or [Migrating to 3.0](migrating-to-3.md).
 
 ## The Core Objects
 

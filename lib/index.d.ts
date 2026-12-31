@@ -65,13 +65,13 @@ declare namespace Yadda {
      * Pass the same object to each run of the same scenario, and a new one for
      * each scenario. Omit `next` for a synchronous run.
      */
-    yadda(scenario: Step | Step[], context?: Properties, next?: Callback): void;
     yadda(scenario: Step | Step[], next: Callback): void;
+    yadda(scenario: Step | Step[], context?: object, next?: Callback): void;
     yadda(): this;
 
     /** Alias for {@link yadda}. */
-    run(scenario: Step | Step[], context?: Properties, next?: Callback): void;
     run(scenario: Step | Step[], next: Callback): void;
+    run(scenario: Step | Step[], context?: object, next?: Callback): void;
     run(): this;
   }
 

@@ -48,7 +48,7 @@ Three things in particular set Yadda apart:
 npm install --save-dev yadda
 ```
 
-Yadda 3.0 is **Node-only** and requires **Node.js >= 20**. In-browser bundles were removed in 3.0 — see [Migrating to 3.0](docs/migrating-to-3.md).
+Yadda is **Node-only** and requires **Node.js >= 20**. In-browser bundles were removed in 3.0 — see [Migrating to 3.0](docs/migrating-to-3.md).
 
 Upgrading from 3.x? See [Migrating to 4.0](docs/migrating-to-4.md).
 

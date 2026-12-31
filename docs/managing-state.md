@@ -90,7 +90,9 @@ Assigning a new value to `ctx.config` only affects the current scenario. Changin
 
 ## The Current Step
 
-Yadda sets `ctx.step` to an object describing the current step, replacing any existing value. `ctx.step.name` is its text. The step-level [plugins](plugins.md) also provide `ctx.step.source` and `ctx.step.skip()`.
+Yadda sets `ctx.step` to an object describing the current step, replacing any existing value. `ctx.step.name` is its text. The step-level [plugins](plugins.md) also provide `ctx.step.source`, and those for node:test and Mocha provide `ctx.step.skip()`.
+
+Yadda adds properties to your context, so it must not be frozen.
 
 If a step runs other steps using the same context, `ctx.step` will describe the last of them afterwards.
 

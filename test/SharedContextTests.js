@@ -117,6 +117,12 @@ describe('Shared context', () => {
     deq(ctx.seen, ['x']);
   });
 
+  it('should accept a Context as the interpreter context', () => {
+    const ctx = {};
+    createInstance(library, new Context({ value: 'interpreter' })).run('look', ctx);
+    deq(ctx.seen, ['interpreter']);
+  });
+
   it('should not modify the interpreter context', () => {
     const interpreter_context = { value: 'interpreter' };
     createInstance(library, interpreter_context).run(['set x', 'look']);
@@ -150,17 +156,35 @@ describe('Shared context', () => {
     deq(events, [['look'], 'look', 'look']);
   });
 
+  it('should report the shared context in events', () => {
+    const ctx = {};
+    const contexts = [];
+    EventBus.instance().on(/SCENARIO|STEP|EXECUTE/, (event) => contexts.push(event.data.ctx));
+    createInstance(library).run('look', ctx);
+    eq(contexts.length, 3);
+    eq(
+      contexts.every((context) => context === ctx),
+      true,
+    );
+  });
+
+  it('should pass the options to a ContextParamLibrary step', (_t, done) => {
+    const variadic = new ContextParamLibrary().define('foo', (...args) => args.at(-1)(), { mode: 'async' });
+    createInstance(variadic).run('foo', {}, done);
+  });
+
   it('should reject macro contexts', () => {
-    const pattern = /Step \[foo\] was defined with a context, which is no longer supported/;
+    const pattern = /Step \[foo\] has invalid options.*Contexts are no longer supported/;
     const define = (...args) => new ContextParamLibrary().define('foo', () => {}, ...args);
     throws(() => define({ colour: 'green' }), pattern);
     throws(() => define({ mode: 'green' }), pattern);
+    throws(() => define(Object.create({ colour: 'green' })), pattern);
     throws(() => define({}, { mode: 'async' }), pattern);
     throws(() => define(undefined, { mode: 'async' }), pattern);
   });
 
   it('should reject macro contexts passed to localised libraries', () => {
-    throws(() => English.localise(new ContextParamLibrary()).given('foo', () => {}, {}, { mode: 'async' }), /was defined with a context/);
+    throws(() => English.localise(new ContextParamLibrary()).given('foo', () => {}, {}, { mode: 'async' }), /has invalid options/);
   });
 
   it('should accept options', () => {
