@@ -23,4 +23,4 @@ jobs:
       - run: npm test
       - name: Ensure latest npm for trusted publishing
         run: npm install -g npm@latest
-      - run: npm publish
+      - run: npm stage publish
