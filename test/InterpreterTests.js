@@ -45,23 +45,25 @@ describe('Interpreter', () => {
     const library_1 = new ContextBoundLibrary().define('Library 1').define('Common', () => executed.push('library 1'));
     const library_2 = new ContextBoundLibrary().define('Library 2').define('Common', () => executed.push('library 2'));
     const interpreter = new Interpreter([library_1, library_2]);
-    interpreter.interpret(['Library 1']);
+    const context = {};
+    interpreter.interpret(['Library 1'], context);
 
-    interpreter.validate(['Common', 'Library 2']);
-    interpreter.interpret(['Common', 'Library 2']);
+    interpreter.validate(['Common', 'Library 2'], context);
+    interpreter.interpret(['Common', 'Library 2'], context);
 
     deq(executed, ['library 1']);
   });
 
-  it('should not let a scenario that fails validation influence the next', () => {
+  it('should not let steps that fail validation influence the next', () => {
     const executed = [];
     const library_1 = new ContextBoundLibrary().define('Library 1').define('Common', () => executed.push('library 1'));
     const library_2 = new ContextBoundLibrary().define('Library 2').define('Common', () => executed.push('library 2'));
     const interpreter = new Interpreter([library_1, library_2]);
-    interpreter.interpret(['Library 1']);
+    const context = {};
+    interpreter.interpret(['Library 1'], context);
 
-    throws(() => interpreter.validate(['Undefined', 'Library 2']), /Undefined Step/);
-    interpreter.interpret(['Common']);
+    throws(() => interpreter.validate(['Undefined', 'Library 2'], context), /Undefined Step/);
+    interpreter.interpret(['Common'], context);
 
     deq(executed, ['library 1']);
   });

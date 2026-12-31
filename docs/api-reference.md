@@ -11,7 +11,7 @@ import Yadda from 'yadda';
 | Member | Description |
 |---|---|
 | `Yadda.Yadda` | The interpreter constructor. Usually created via `createInstance`. |
-| `Yadda.createInstance(libraries, [interpreterContext])` | Creates a `Yadda` interpreter for one or more libraries. `libraries` may be a single library or an array. |
+| `Yadda.createInstance(libraries, [interpreterContext], [options])` | Creates a `Yadda` interpreter for one or more libraries. `libraries` may be a single library or an array. `options.affinity` may be `'scenario'` (default) or `'none'` (see [Library Affinity](step-libraries.md#library-affinity)). |
 | `Yadda.ContextParamLibrary` | Step library that passes the context as the first step argument (arrow-friendly). |
 | `Yadda.ContextBoundLibrary` | Step library that binds the context to `this`. |
 | `Yadda.Library` | Deprecated alias for `ContextBoundLibrary`. |

@@ -37,6 +37,16 @@ Yadda adds properties to the context, so it must not be frozen.
 
 If a step runs other steps by calling `yadda.run(steps, ctx, next)`, those steps have a `name`, but no `skip`.
 
+## Library affinity is limited to the scenario
+
+When steps from different libraries match equally well, Yadda prefers the library used by the previous step. In 3.x the previous step could belong to another scenario, so a scenario could pass as part of a suite, but fail when run on its own. In 4.0 only steps from the same scenario count.
+
+**Who is affected:** anyone using several libraries with equally good matches for the same step, who either relied on an earlier scenario to choose between them, or runs a scenario a step at a time without passing the same context to each step. Yadda will report the step as ambiguous.
+
+**What to do:** pass the same context to every step in the scenario, [as above](#steps-share-the-context). If the first step of a scenario is ambiguous, make the signatures more specific, or only pass the libraries the feature needs to `createInstance`.
+
+You can also turn affinity off, using `createInstance(libraries, {}, { affinity: 'none' })`. See [Library Affinity](step-libraries.md#library-affinity).
+
 ## The macro context has been removed
 
 `define`, `given`, `when` and `then` accepted a context as their third argument, which was only visible to that step. The options have taken its place.

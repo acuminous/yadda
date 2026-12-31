@@ -253,4 +253,16 @@ const { createInstance } = Yadda;
 const yadda = createInstance([bottleSteps, vaseSteps, commonSteps]);
 ```
 
-When more than one library can interpret a step, Yadda scores the candidates (favouring, among other things, the library that satisfied the previous step) and picks a clear winner — dramatically reducing step conflicts on large suites. See the [multi-library example](../examples/multi-library).
+When more than one library can interpret a step, Yadda scores the candidates and picks the closest match — dramatically reducing step conflicts on large suites. See the [multi-library example](../examples/multi-library).
+
+### Library Affinity
+
+If steps from different libraries match equally well, Yadda prefers the library used by the previous step of the scenario. The first step of a scenario has no previous step, so Yadda reports it as ambiguous.
+
+Yadda recognises a scenario by its context, so when running a scenario a step at a time, pass the same context to each step, and a new one for each scenario. See [Managing State](managing-state.md#one-context-per-scenario).
+
+If you would rather equally good matches were always reported as ambiguous, turn affinity off:
+
+```js
+const yadda = createInstance([bottleSteps, vaseSteps, commonSteps], {}, { affinity: 'none' });
+```
