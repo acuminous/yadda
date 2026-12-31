@@ -141,6 +141,30 @@ describe('FeatureParser', () => {
       eq(scenarios[0].steps[0], ['LOLCODE', 'HAI', 'CAN HAS STDIO?', 'PLZ OPEN FILE "LOLCATS.TXT"?', '    AWSUM THX', '        VISIBLE FILE', '    O NOES', '        INVISIBLE "ERROR!"', 'KTHXBYE'].join('\n'));
     });
 
+    it('should parse multiline steps containing a table with multiline rows', () => {
+      const table = ['Henry V             | Romeo and Juliet', '--------------------|-----------------', 'Once more unto the  | What light from', 'breech dear friends | yonder', '--------------------|-----------------', 'And sheathed their  | It is the East'];
+      deq(parse_steps(['Given a table', '---', ...table, '---', 'Then B']), [`Given a table\n${table.join('\n')}`, 'Then B']);
+    });
+
+    it('should parse multiline steps containing a table with outer borders and multiline rows', () => {
+      const table = ['| a | b |', '|---|---|', '| 1 | 2 |', '', '|---|---|', '| 3 | 4 |'];
+      deq(parse_steps(['Given a table', '---------', ...table, '---------', 'Then B']), [`Given a table\n${table.join('\n')}`, 'Then B']);
+    });
+
+    it('should parse multiline steps containing a table with \\u2506 separators', () => {
+      const table = ['a   ┆ b', '----┆---', '1   ┆ 2'];
+      deq(parse_steps(['Given a table', '---', ...table, '---', 'Then B']), [`Given a table\n${table.join('\n')}`, 'Then B']);
+    });
+
+    it('should parse multiline steps demarcated by borders containing column separators', () => {
+      deq(parse_steps(['Given a table', '|---|---|', '| a | b |', '| 1 | 2 |', '|---|---|', 'Then B']), ['Given a table\n| a | b |\n| 1 | 2 |', 'Then B']);
+    });
+
+    it('should parse backgrounds containing a table with multiline rows', () => {
+      const specification = ['Background:', 'Given a table', '---', 'a   | b', '----|---', '1   | 2', '---', 'And C', 'Scenario: S', 'Then B'].join('\n');
+      deq(new FeatureParser().parse(specification).scenarios[0].steps, ['Given a table\na   | b\n----|---\n1   | 2', 'And C', 'Then B']);
+    });
+
     it('should report malformed multiline steps', () => {
       throws(() => {
         parse_file('scenario/malformed_multiline_scenario_1');
@@ -679,6 +703,10 @@ describe('FeatureParser', () => {
       deq(scenarios[0].steps, ['Given A', 'When B', 'Then C']);
     });
   });
+
+  function parse_steps(lines) {
+    return new FeatureParser().parse(['Scenario: S'].concat(lines).join('\n')).scenarios[0].steps;
+  }
 
   function parse_file(filename, options) {
     return new FeatureParser(options).parse(load(filename));

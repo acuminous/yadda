@@ -24,7 +24,6 @@ Scenario: Simple Table
     And the right total should be 7
 
 
-@Pending
 Scenario: Multiline Table
 
     Given some Shakespeare

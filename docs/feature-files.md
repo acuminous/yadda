@@ -146,6 +146,7 @@ Scenario: Some title
 - Multiline steps are demarcated by three or more consecutive dashes.
 - If the multiline step is the last step in the scenario, the terminating dashed line is optional.
 - Content is left-trimmed to the start of the dashed line and right-trimmed.
+- A dashed line containing column separators, e.g. `----|----`, is part of the content, unless the multiline step also started with one. See [below](#multiline-table-rows).
 
 ### Structured Multiline Steps
 
@@ -162,6 +163,29 @@ Scenario: Some title
   --------------
   Then expect Joe to be younger than John
 ```
+
+### Multiline Table Rows
+
+A table within a step can have rows that span several lines. Separate the rows, including the header, with dashed lines that contain column separators:
+
+```
+Scenario: Some title
+
+  Given some Shakespeare
+  -----------------------------------------------------
+  Henry V                     | Romeo and Juliet
+  ----------------------------|------------------------
+  Once more unto the          | What light from yonder
+  breech dear friends         | window breaks
+  ----------------------------|------------------------
+  And sheathed their          | It is the East
+  swords for lack of argument | and Juliet is the sun
+  -----------------------------------------------------
+```
+
+Use the `table` [converter](dictionaries.md#converters) to turn it into an array with an object for each row. See the runnable [data-tables example](../examples/data-tables).
+
+The multiline step must start and end with plain dashed lines. This is not available in markdown feature files, because their tables cannot have multiline rows.
 
 ## Annotations
 
