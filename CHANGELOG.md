@@ -6,6 +6,23 @@
 
 - Example table headings and values are now treated literally when substituting placeholders. Previously a heading containing a regular expression character (e.g. `Price ($)` or `a+b`) could throw, be left unsubstituted, or match the wrong placeholder, and a value containing a replacement pattern (e.g. `$$` or `$&`) was altered. If you worked around this by escaping characters in a heading or doubling `$` in a value, remove the extra characters. See https://github.com/acuminous/yadda/issues/360
 
+## 3.2.1
+
+### Added
+
+- The npm package now includes the documentation, the examples and an `AGENTS.md`, so they are available to people and coding agents from `node_modules/yadda`. The README, `AGENTS.md` and type definitions point to the best-practices guide.
+- A [best-practices example](examples/best-practices), a complete suite that follows the [guide](docs/best-practices.md).
+
+### Changed
+
+- The examples now keep state on the scenario context rather than in variables shared between scenarios, and only use callbacks where they are needed. [Managing State](docs/managing-state.md) advises the same.
+
+### Fixed
+
+- The quick-start examples in the README and [plugin docs](docs/plugins.md) lost state between steps.
+- The best-practices guide used the wrong placeholder syntax for example tables.
+- Several examples were incorrect, including the localisation example, which did not import Yadda from the package.
+
 ## 3.2.0
 
 ### Added
