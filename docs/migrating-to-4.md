@@ -74,7 +74,7 @@ If the step is synchronous, remove the extra parameter, or define the step with 
 
 `define`, `given`, `when` and `then` accepted a context as their third argument, which was only visible to that step. The options have taken its place.
 
-**Who is affected:** anyone who passes a context as the third argument, or options as the fourth. The context, and any options after it, are ignored without an error, so search your step libraries before upgrading.
+**Who is affected:** anyone who passes a context as the third argument, or options as the fourth. If there is a fourth argument, Yadda will throw an error naming the step. A context on its own is ignored without an error, so search your step libraries before upgrading.
 
 **What to do:** if you passed an empty context in order to set the mode, remove it:
 

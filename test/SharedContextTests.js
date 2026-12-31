@@ -1,5 +1,5 @@
 const { describe, it } = require('node:test');
-const { equal: eq, deepEqual: deq, ifError } = require('node:assert');
+const { equal: eq, deepEqual: deq, ifError, throws } = require('node:assert');
 const { ContextBoundLibrary, ContextParamLibrary, Context, EventBus, createInstance, localisation } = require('../lib/index');
 const { English } = localisation;
 
@@ -179,6 +179,15 @@ describe('Shared context', () => {
     createInstance(define('define')).run('look', ctx);
     createInstance(define('given')).run('Given look', ctx);
     deq(ctx.steps, [undefined, undefined]);
+  });
+
+  it('should report a fourth argument', () => {
+    const library = English.localise(new ContextParamLibrary());
+    const message = "Step [foo] was defined with four arguments. The options are now the third argument, e.g. define(signature, fn, { mode: 'async' })";
+    throws(() => library.define('foo', () => {}, {}, { mode: 'async' }), { message });
+    throws(() => library.define(['foo', 'bar'], () => {}, undefined, {}), { message });
+    throws(() => library.given('foo', () => {}, {}, { mode: 'async' }), /was defined with four arguments/);
+    library.define('foo', () => {}, {}, undefined);
   });
 
   it('should accept options', () => {
