@@ -18,6 +18,10 @@ See [Migrating to 4.0](docs/migrating-to-4.md) for how to upgrade from 3.x.
 - The `ctx` reported by events is now the scenario context, instead of a copy.
 - A multiline step that starts with a plain dashed line, e.g. `--------`, is no longer ended by one containing column separators, e.g. `----|----`. End it with a plain dashed line instead.
 
+### Fixed
+
+- After a step ran other steps using the same context, the following step could come from a different library than the one validated, or be reported as ambiguous.
+
 ## 3.2.2
 
 ### Added

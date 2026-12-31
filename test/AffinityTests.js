@@ -1,6 +1,6 @@
 const { describe, it } = require('node:test');
-const { deepEqual: deq, throws } = require('node:assert');
-const { ContextParamLibrary, Context, createInstance } = require('../lib/index');
+const { deepEqual: deq, ifError, throws } = require('node:assert');
+const { ContextParamLibrary, Context, Interpreter, createInstance } = require('../lib/index');
 
 describe('Affinity', () => {
   let executed;
@@ -81,6 +81,53 @@ describe('Affinity', () => {
       });
     });
   }
+
+  describe('with nested runs', () => {
+    const nesting = new ContextParamLibrary()
+      .define('Nest B', (ctx, next) => ctx.yadda.run('Library B', ctx, next))
+      .define('Nest promise', async (ctx) => new Promise((resolve) => ctx.yadda.run('Library B', ctx, resolve)))
+      .define('Nest synchronously', (ctx) => ctx.yadda.run('Library B', ctx))
+      .define('Common', record('nesting common'));
+
+    for (const step of ['Nest B', 'Nest promise', 'Nest synchronously']) {
+      it(`should prefer the library used by the outer step after ${step}`, (_t, done) => {
+        executed = [];
+        const yadda = createInstance([nesting, library('B')]);
+        yadda.run([step, 'Common'], { yadda }, (err) => {
+          ifError(err);
+          deq(executed, ['B', 'nesting common']);
+          done();
+        });
+      });
+    }
+
+    it('should prefer the library used by the outer step when run without a callback', () => {
+      executed = [];
+      const yadda = createInstance([nesting, library('B')]);
+      yadda.run(['Nest synchronously', 'Common'], { yadda });
+      deq(executed, ['B', 'nesting common']);
+    });
+  });
+
+  it('should validate using the affinity of a Context', () => {
+    const context = new Context();
+    const interpreter = new Interpreter(libraries);
+    interpreter.interpret(['Library A'], context);
+    interpreter.validate(['Common'], context);
+  });
+
+  it('should tolerate contexts which are not objects', () => {
+    deq(
+      run((yadda) => ['', 'foo', 0, 1, true, false, null].forEach((context) => void yadda.run('Library A', context))),
+      Array(7).fill('A'),
+    );
+  });
+
+  it('should not modify the context when validation fails', () => {
+    const ctx = {};
+    throws(() => createInstance(libraries, { a: 1 }).run('Undefined', ctx), /Undefined Step/);
+    deq(ctx, {});
+  });
 
   it('should ignore the previous step when there is no affinity', () => {
     run(
