@@ -38,7 +38,7 @@ const yadda = createInstance(library);
 
 | Method | Description |
 |---|---|
-| `yadda.run(scenario, [context], [next])` | Interprets an array of steps (or a single step). `context` is shared by the steps, after adding any missing values from the interpreter context (see [Managing State](managing-state.md)); omit `next` for synchronous runs. Alias: `yadda.yadda`. |
+| `yadda.run(scenario, [context], [next])` | Interprets an array of steps (or a single step). `context` is shared by the steps, after adding any missing values from the interpreter context (see [Managing State](managing-state.md)); omit `next` for synchronous runs, in which case an asynchronous step causes an error. Alias: `yadda.yadda`. |
 | `yadda.requires(libraries)` | Adds more libraries to the interpreter. Returns `this`. |
 
 ## Step Libraries

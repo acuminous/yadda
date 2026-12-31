@@ -201,7 +201,17 @@ Yadda decides whether a step is synchronous or asynchronous by comparing the num
 - If the function declares **one more** argument than the step captures, that extra argument is a callback and the step is asynchronous.
 - If the function returns a _thenable_, Yadda treats it as a promise and awaits it.
 
-(With a `ContextParamLibrary`, remember that the leading `ctx` argument counts too.)
+(With a `ContextParamLibrary`, remember that the leading `ctx` argument counts too. Parameters with default values, and those that follow them, are not counted, nor are rest parameters. If you use these, [specify the mode](#variadic-steps).)
+
+If any of the steps or their [converters](dictionaries.md#converters) are asynchronous, you must pass a callback to `run`, so that Yadda can tell you when the scenario has finished:
+
+```js
+yadda.run(steps, ctx, (err) => {
+  // The scenario has finished
+});
+```
+
+Without a callback, Yadda throws an error naming the asynchronous step. If the step is really synchronous, but declares an extra parameter, remove the parameter or set the mode to `'sync'`.
 
 ### Synchronous
 

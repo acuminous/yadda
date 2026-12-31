@@ -11,6 +11,7 @@ See [Migrating to 4.0](docs/migrating-to-4.md) for how to upgrade from 3.x.
 
 ### Breaking
 
+- Calling `run` without a callback now throws an error if a step, or one of its converters, is asynchronous. Previously later steps could run before it had finished, and the eventual error did not mention the step. Pending steps, and those defined with `{ mode: 'sync' }`, are exempt. See https://github.com/acuminous/yadda/issues/357
 - The library used by one scenario no longer influences which steps are chosen for the next. Previously a scenario could pass as part of a suite, but fail when run on its own. Yadda recognises a scenario by the context passed to `run`. See https://github.com/acuminous/yadda/issues/358
 - The steps of a scenario now share the context passed to `run`, so `ctx.wall = new Wall()` is available to later steps. Previously each step received a copy. Reusing a context for several scenarios will therefore carry values from one to the next. See https://github.com/acuminous/yadda/issues/355
 - `ctx.step` is now an object describing the current step, instead of its text, and always replaces any existing value. Use `ctx.step.name` for the text. When using the node:test or Mocha step-level plugin, `ctx.step.skip()` works without adding the step to the context yourself.
@@ -21,6 +22,8 @@ See [Migrating to 4.0](docs/migrating-to-4.md) for how to upgrade from 3.x.
 ### Fixed
 
 - After a step ran other steps using the same context, the following step could come from a different library than the one validated, or be reported as ambiguous.
+- `yadda.run(steps, callback)` ignored the callback if it was an `async` function.
+- When `run` was called without a callback, an error from a converter was reported as `next is not a function`, as was an error from a step using the `table` converter.
 
 ## 3.2.2
 
