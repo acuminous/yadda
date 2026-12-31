@@ -5,6 +5,7 @@
 ### Fixed
 
 - Example table headings and values are now treated literally when substituting placeholders. Previously a heading containing a regular expression character (e.g. `Price ($)` or `a+b`) could throw, be left unsubstituted, or match the wrong placeholder, and a value containing a replacement pattern (e.g. `$$` or `$&`) was altered. If you worked around this by escaping characters in a heading or doubling `$` in a value, remove the extra characters. See https://github.com/acuminous/yadda/issues/360
+- Validating a scenario no longer affects which library its steps are executed from. Previously, when a step matched equally well in more than one library, it could be validated against one library but executed from another. See https://github.com/acuminous/yadda/issues/358
 
 ## 3.2.1
 
