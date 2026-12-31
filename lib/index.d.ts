@@ -1,4 +1,4 @@
-// Type definitions for Yadda 3.0
+// Type definitions for Yadda 4.0
 // Yadda has zero runtime dependencies. These hand-written definitions cover
 // the public API reached through `require('yadda')`.
 
@@ -59,8 +59,11 @@ declare namespace Yadda {
     requires(libraries: BaseLibrary | BaseLibrary[]): this;
 
     /**
-     * Interprets a scenario (an array of steps, or a single step). `context`
-     * merges over the interpreter context. Omit `next` for a synchronous run.
+     * Interprets a scenario (an array of steps, or a single step). `context` is
+     * passed to every step, after adding any missing properties from the
+     * interpreter context, and setting `context.step` to the current step.
+     * Pass the same object to each run of the same scenario, and a new one for
+     * each scenario. Omit `next` for a synchronous run.
      */
     yadda(scenario: Step | Step[], context?: Properties, next?: Callback): void;
     yadda(scenario: Step | Step[], next: Callback): void;
@@ -75,12 +78,12 @@ declare namespace Yadda {
   class Interpreter {
     constructor(libraries?: BaseLibrary | BaseLibrary[]);
     requires(libraries: BaseLibrary | BaseLibrary[]): this;
-    validate(scenario: string[]): void;
-    interpret(scenario: string[], scenarioContext: Properties, next?: Callback): void;
-    interpret_step(step: string, scenarioContext: Properties, next?: Callback): void;
+    validate(scenario: Step | Step[]): void;
+    interpret(scenario: Step | Step[], scenarioContext?: Properties, next?: Callback): void;
+    interpret_step(step: Step, scenarioContext: Properties, next?: Callback): void;
   }
 
-  /** Constructs an object that macros are bound to (or merged into) before execution. */
+  /** Wraps a copy of some properties. `run` accepts one in place of a plain object. */
   class Context {
     constructor(properties?: Record<string, unknown>);
     properties: Record<string, unknown>;
@@ -99,7 +102,7 @@ declare namespace Yadda {
      * Maps a signature to a step function. Omit `fn` for a pending (skipped)
      * step. Returns the library.
      */
-    define(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
+    define(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
 
     /** Returns the macro identified by a signature, if any. */
     get_macro(signature: string | RegExp): Macro | undefined;
@@ -108,9 +111,9 @@ declare namespace Yadda {
     find_compatible_macros(step: string): Macro[];
 
     /** Localised shorthand for `define`, added when wrapped by a localisation. */
-    given?(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
-    when?(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
-    then?(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
+    given?(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
+    when?(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
+    then?(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
   }
 
   /** A step function. The signature varies by library type and mode. */
@@ -132,12 +135,12 @@ declare namespace Yadda {
    */
   class ContextParamLibrary implements BaseLibrary {
     constructor(dictionary?: Dictionary);
-    define(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
+    define(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
     get_macro(signature: string | RegExp): Macro | undefined;
     find_compatible_macros(step: string): Macro[];
-    given(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
-    when(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
-    then(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
+    given(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
+    when(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
+    then(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
   }
 
   /**
@@ -148,12 +151,12 @@ declare namespace Yadda {
    */
   class ContextBoundLibrary implements BaseLibrary {
     constructor(dictionary?: Dictionary);
-    define(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
+    define(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
     get_macro(signature: string | RegExp): Macro | undefined;
     find_compatible_macros(step: string): Macro[];
-    given(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
-    when(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
-    then(signatures: Signature, fn?: StepFunction, macroContext?: Properties, options?: DefineOptions): this;
+    given(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
+    when(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
+    then(signatures: Signature, fn?: StepFunction, options?: DefineOptions): this;
   }
 
   /** Deprecated alias for {@link ContextBoundLibrary}, retained for backwards compatibility. */

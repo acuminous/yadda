@@ -123,7 +123,6 @@ describe('Interpreter', () => {
         counter.count();
         arguments[arguments.length - 1]();
       },
-      {},
       { mode: 'async' },
     );
 
@@ -156,7 +155,7 @@ describe('Interpreter', () => {
     assert_event(
       {
         name: EventBus.ON_SCENARIO,
-        data: { scenario: 'Blah blah blah', ctx: { foo: 'bar' } },
+        data: { scenario: 'Blah blah blah', ctx: { foo: 'bar', step: { name: 'Blah blah blah' } } },
       },
       listener.events[0],
     );
@@ -164,7 +163,7 @@ describe('Interpreter', () => {
     assert_event(
       {
         name: EventBus.ON_STEP,
-        data: { step: 'Blah blah blah', ctx: { foo: 'bar' } },
+        data: { step: 'Blah blah blah', ctx: { foo: 'bar', step: { name: 'Blah blah blah' } } },
       },
       listener.events[1],
     );

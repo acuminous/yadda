@@ -9,19 +9,19 @@ const { English } = Yadda.localisation;
 module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
   .given('an extensive wine list', (ctx) => {
-    ctx.state.restaurant = new Restaurant(extensiveWineList);
+    ctx.restaurant = new Restaurant(extensiveWineList);
   })
 
   .given('there (?:is|are) $quantity bottles? of the $wine left', (ctx, quantity, wine) => {
-    ctx.state.restaurant.stock(wine, quantity);
+    ctx.restaurant.stock(wine, quantity);
   })
 
   .given('the $wine has (?:also )?sold out', (ctx, wine) => {
-    ctx.state.restaurant.stock(wine, 0);
-    ctx.state.soldOutWine ??= wine;
+    ctx.restaurant.stock(wine, 0);
+    ctx.soldOutWine ??= wine;
   })
 
   // The wine being replaced is the one the scenario has just said is sold out
   .given('the $wine is the closest alternative', (ctx, wine) => {
-    ctx.state.restaurant.recommend(wine, ctx.state.soldOutWine);
+    ctx.restaurant.recommend(wine, ctx.soldOutWine);
   });

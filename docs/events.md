@@ -12,7 +12,7 @@ EventBus.instance().on(EventBus.ON_EXECUTE, (event) => {
 });
 ```
 
-Yadda emits three events, all carrying the current context as `ctx`.
+Yadda emits three events, all carrying the scenario context as `ctx`. This is the object shared by the steps, not a copy, so log or copy whatever you need when the event is fired.
 
 ## ON_SCENARIO
 

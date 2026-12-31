@@ -7,17 +7,17 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const yadda = Yadda.createInstance(library);
 
     scenarios(feature, (scenario) => {
-      const state = {};
+      const ctx = {};
       steps(scenario, (step, done) => {
-        yadda.run(step, { state, step }, done);
+        yadda.run(step, ctx, done);
       });
     });
 
     rules(feature, (rule) => {
       scenarios(rule, (scenario) => {
-        const state = {};
+        const ctx = {};
         steps(scenario, (step, done) => {
-          yadda.run(step, { state, step }, done);
+          yadda.run(step, ctx, done);
         });
       });
     });

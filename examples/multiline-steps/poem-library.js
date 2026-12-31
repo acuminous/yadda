@@ -8,9 +8,9 @@ const dictionary = new Yadda.Dictionary().define('NUM', /(\d+)/, Yadda.converter
 module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
   .define('Good Times\n$poem', (ctx, poem) => {
-    ctx.state.poem = poem;
+    ctx.poem = poem;
   })
 
   .define('Has $NUM verses', (ctx, verses) => {
-    assert.equal(ctx.state.poem.split(/\n\n/).length, verses);
+    assert.equal(ctx.poem.split(/\n\n/).length, verses);
   });

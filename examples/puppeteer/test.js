@@ -33,15 +33,15 @@ new Yadda.FeatureFileSearch('features').each((file) => {
       // A fresh page per scenario, opened once (not once per step), which is how
       // state is cleared between scenarios. before/after run inside the
       // scenario's describe block, so they fire once around its steps.
-      const session = {};
+      const ctx = { url };
       before(async () => {
-        session.page = await browser.newPage();
+        ctx.page = await browser.newPage();
       });
       after(async () => {
-        await session.page.close();
+        await ctx.page.close();
       });
       steps(scenario, (step, done) => {
-        yadda.run(step, { page: session.page, url }, done);
+        yadda.run(step, ctx, done);
       });
     });
   });

@@ -17,7 +17,7 @@ import Yadda from 'yadda';
 | `Yadda.Library` | Deprecated alias for `ContextBoundLibrary`. |
 | `Yadda.Dictionary` | Reusable terms and converters. |
 | `Yadda.Interpreter` | The lower-level scenario interpreter. |
-| `Yadda.Context` | The context object merged and handed to steps. |
+| `Yadda.Context` | Wraps a copy of some properties. `run` accepts one in place of a plain object. |
 | `Yadda.EventBus` | Singleton event bus for scenario/step/execute events. |
 | `Yadda.FeatureFileSearch` | Finds `.feature` files under a directory. |
 | `Yadda.FileSearch` | Generic file search used by `FeatureFileSearch`. |
@@ -38,7 +38,7 @@ const yadda = createInstance(library);
 
 | Method | Description |
 |---|---|
-| `yadda.run(scenario, [context], [next])` | Interprets an array of steps (or a single step). `context` merges over the interpreter context; omit `next` for synchronous runs. Alias: `yadda.yadda`. |
+| `yadda.run(scenario, [context], [next])` | Interprets an array of steps (or a single step). `context` is shared by the steps, after adding any missing values from the interpreter context (see [Managing State](managing-state.md)); omit `next` for synchronous runs. Alias: `yadda.yadda`. |
 | `yadda.requires(libraries)` | Adds more libraries to the interpreter. Returns `this`. |
 
 ## Step Libraries
@@ -47,7 +47,7 @@ Constructors: `new Yadda.ContextParamLibrary([dictionary])`, `new Yadda.ContextB
 
 | Method | Description |
 |---|---|
-| `.define(signatures, [fn], [macroContext], [options])` | Maps a signature (string, `RegExp`, or array of either) to a function. Omit `fn` for a pending (skipped) step. `options.mode` may be `'sync'`, `'async'` or `'promise'` for variadic steps. Returns the library. |
+| `.define(signatures, [fn], [options])` | Maps a signature (string, `RegExp`, or array of either) to a function. Omit `fn` for a pending (skipped) step. `options.mode` may be `'sync'`, `'async'` or `'promise'` for variadic steps. Returns the library. |
 | `.get_macro(signature)` | Returns the macro identified by a signature, if any. |
 | `.find_compatible_macros(step)` | Returns the macros that can interpret a step. |
 

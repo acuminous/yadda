@@ -13,15 +13,15 @@ const dictionary = new Yadda.Dictionary().define('CASE', /(\w+)/, unique).define
 module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
   .given('I need to transpile $CASE', (ctx, description) => {
-    ctx.state.description = description;
+    ctx.description = description;
   })
 
   .when('EcmaScript6=$CODE', (ctx, code) => {
-    ctx.state.code = code;
+    ctx.code = code;
   })
 
   .then('EcmaScript5=$CODE', (ctx, expected) => {
-    const { description, code } = ctx.state;
+    const { description, code } = ctx;
     const actual = babel.transform(code, { filename: description, compact: false }).code;
     assert.equal(actual.trim(), expected.trim());
   });

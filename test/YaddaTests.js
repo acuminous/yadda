@@ -132,7 +132,6 @@ describe('Yadda', () => {
         executions++;
         next();
       },
-      {},
       { mode: 'async' },
     );
     new Yadda(library).yadda('foo', (err) => {
@@ -153,7 +152,6 @@ describe('Yadda', () => {
         executions++;
         next();
       },
-      {},
       { mode: 'async' },
     );
 

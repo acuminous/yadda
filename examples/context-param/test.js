@@ -7,14 +7,10 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const yadda = Yadda.createInstance(library);
 
     scenarios(feature, (scenario) => {
-      // A mutable object shared by reference across the scenario's steps.
-      // Yadda flattens the context afresh for each step, so state has to live
-      // on a nested object rather than a top-level key.
-      const wall = {};
+      // Every step in the scenario shares this context
+      const ctx = {};
       steps(scenario, (step, done) => {
-        // `step` is the runnable supplied by the plugin. Thread it through the
-        // context so arrow-function steps can call ctx.step.skip() at runtime.
-        yadda.run(step, { wall: wall, step }, done);
+        yadda.run(step, ctx, done);
       });
     });
   });

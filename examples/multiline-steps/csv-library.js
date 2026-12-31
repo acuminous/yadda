@@ -9,7 +9,7 @@ const dictionary = new Yadda.Dictionary().define('csv', /([^\u0000]*)/, csvConve
 module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
   .given('a csv file\n$csv', (ctx, people) => {
-    ctx.state.people = people;
+    ctx.people = people;
   })
 
   .then('$name is older than $name', (ctx, name1, name2) => {
@@ -21,5 +21,5 @@ function csvConverter(text, cb) {
 }
 
 function findPerson(ctx, name) {
-  return ctx.state.people.find((person) => person['First Name'] === name);
+  return ctx.people.find((person) => person['First Name'] === name);
 }

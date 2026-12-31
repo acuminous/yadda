@@ -10,7 +10,7 @@ const url = `file://${path.join(__dirname, 'app', 'bottles.html')}`;
 
 // Yadda's asynchronous steps return promises, but yadda.run reports completion
 // through a done-callback. Wrap it so Playwright can await each step.
-const runStep = (yadda, step) => new Promise((resolve, reject) => yadda.run(step, (err) => (err ? reject(err) : resolve())));
+const runStep = (yadda, step, ctx) => new Promise((resolve, reject) => yadda.run(step, ctx, (err) => (err ? reject(err) : resolve())));
 
 // Playwright owns the runner. Rather than a Yadda plugin, we drive Yadda from
 // inside Playwright's own test(): one test per scenario (so Playwright gives us
@@ -22,9 +22,10 @@ new Yadda.FeatureFileSearch('features').each((file) => {
   test.describe(feature.title, () => {
     feature.scenarios.forEach((scenario) => {
       test(scenario.title, async ({ page }) => {
-        const yadda = Yadda.createInstance(library, { page, url });
+        const yadda = Yadda.createInstance(library);
+        const ctx = { page, url };
         for (const step of scenario.steps) {
-          await test.step(step, () => runStep(yadda, step));
+          await test.step(step, () => runStep(yadda, step, ctx));
         }
       });
     });

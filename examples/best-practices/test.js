@@ -14,11 +14,10 @@ new Yadda.FeatureFileSearch('features').each((file) => {
 
     function runScenarios(subject) {
       scenarios(subject, (scenario) => {
-        // Each scenario starts with its own empty state. It has to be a nested
-        // object because Yadda gives every step a fresh copy of the context.
-        const state = {};
+        // The steps of a scenario share a context, so each scenario needs its own
+        const ctx = {};
         steps(scenario, (step, done) => {
-          yadda.run(step, { state }, done);
+          yadda.run(step, ctx, done);
         });
       });
     }

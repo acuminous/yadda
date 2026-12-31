@@ -96,13 +96,13 @@ const library = English.localise(new ContextParamLibrary());
 
 export default library
   .given('$NUM green bottles are standing on the wall', (ctx, number) => {
-    ctx.state.wall = new Wall(Number(number));
+    ctx.wall = new Wall(Number(number));
   })
   .when('$NUM green bottle accidentally falls', (ctx, number) => {
-    ctx.state.wall.fall(Number(number));
+    ctx.wall.fall(Number(number));
   })
   .then('there are $NUM green bottles standing on the wall', (ctx, number) => {
-    assert.equal(Number(number), ctx.state.wall.bottles);
+    assert.equal(Number(number), ctx.wall.bottles);
   });
 ```
 
@@ -122,16 +122,16 @@ new FeatureFileSearch('./test/features').each((file) => {
     const yadda = createInstance(library);
 
     scenarios(feature, (scenario) => {
-      const state = {};
+      const ctx = {};
       steps(scenario, (step, done) => {
-        yadda.run(step, { state }, done);
+        yadda.run(step, ctx, done);
       });
     });
   });
 });
 ```
 
-Yadda gives each step a fresh copy of the context, so state shared between steps lives on a nested object (`state`) rather than a top-level key. See [Managing State](docs/managing-state.md#a-gotcha-fresh-context-per-step).
+The steps of a scenario share the context, so create a new one for each scenario. See [Managing State](docs/managing-state.md#one-context-per-scenario).
 
 ### 5. Write the code under test
 

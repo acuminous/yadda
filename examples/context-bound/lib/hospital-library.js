@@ -8,7 +8,7 @@ const dictionary = new Yadda.Dictionary().define('number', /(one|two|three)/, (w
 module.exports = new Yadda.ContextBoundLibrary(dictionary)
 
   .define('He was admitted to the $speciality ward with $complaint $number days ago.', function (speciality, complaint, daysAgo) {
-    const { patient, hospital } = this.ctx;
+    const { patient, hospital } = this;
     patient.speciality = speciality;
     patient.complaint = complaint;
     hospital.getWard(speciality).admit(patient, Date.now() - ONE_DAY_IN_MILLIS * daysAgo);
