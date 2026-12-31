@@ -82,6 +82,33 @@ describe('Yadda', () => {
     });
   });
 
+  it('should wait for promises before interpreting the next step', (_t, done) => {
+    const executed = [];
+    const library = new ContextBoundLibrary()
+      .define('foo', async () => {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        executed.push('foo');
+      })
+      .define('bar', () => {
+        executed.push('bar');
+      });
+    new Yadda(library).run(['foo', 'bar'], (err) => {
+      ifError(err);
+      eq(executed.join(','), 'foo,bar');
+      done();
+    });
+  });
+
+  it('should yield rejections', (_t, done) => {
+    const library = new ContextBoundLibrary().define('foo', async () => {
+      throw new Error('Oh Noes!');
+    });
+    new Yadda(library).run('foo', (err) => {
+      eq(err.message, 'Oh Noes!');
+      done();
+    });
+  });
+
   it('should cater for people who dont find the recursive api amusing', () => {
     const Yadda = require('../lib/index');
     let executions = 0;

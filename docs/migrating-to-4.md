@@ -58,8 +58,8 @@ Step [slow] returns a promise, but run() was called without a callback. Pass a c
 **Who is affected:** anyone who calls `run` without a callback, and has a step that returns a promise, uses an asynchronous converter, or declares one more parameter than it needs. Yadda assumes the extra parameter is a callback, even if the step does not use it:
 
 ```js
-library.define('a step', (ctx, unused) => {});
-library.define('a step', (ctx, next) => { if (next) next(); });
+library.define('an unused parameter', (ctx, unused) => {});
+library.define('an optional callback', (ctx, next) => { if (next) next(); });
 ```
 
 **What to do:** if the step is asynchronous, pass a callback to `run`. With a plugin, this also means declaring `done`:

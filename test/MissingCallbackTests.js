@@ -119,6 +119,34 @@ describe('Running without a callback', () => {
     deq(run(undefined, { mode: 'async' }), ['fast']);
   });
 
+  it('should tolerate pending steps with asynchronous converters', async () => {
+    const events = [];
+    EventBus.instance().on(EventBus.ON_EXECUTE, (event) => events.push(event.data.step));
+    const dictionary = new Dictionary().define('value', /(\d)/, async (value) => value);
+    deq(run(undefined, undefined, dictionary), ['fast']);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    deq(events, ['fast', 'slow 1']);
+  });
+
+  it('should use the first outcome of a converter', () => {
+    const converter = (value, cb) => {
+      cb(new Error('Oh Noes!'));
+      cb(null, value);
+    };
+    throws(() => run(() => {}, {}, new Dictionary().define('value', /(\d)/, converter)), /^Error: Oh Noes!$/);
+  });
+
+  it('should let listeners change the arguments', () => {
+    let received;
+    EventBus.instance().on(EventBus.ON_EXECUTE, (event) => {
+      if (event.data.step === 'slow 1') event.data.args[0] = 'changed';
+    });
+    run((_ctx, value) => {
+      received = value;
+    });
+    eq(received, 'changed');
+  });
+
   it('should accept an async callback in place of the context', (_t, done) => {
     const library = new ContextParamLibrary().define('slow', async () => {});
     createInstance(library).run('slow', async (err) => {
