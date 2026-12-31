@@ -40,6 +40,32 @@ describe('Interpreter', () => {
     new Interpreter([library1, library2]).validate(['ContextBoundLibrary 2', 'This is ambiguous']);
   });
 
+  it('should execute the same macros that were validated', () => {
+    const executed = [];
+    const library_1 = new ContextBoundLibrary().define('Library 1').define('Common', () => executed.push('library 1'));
+    const library_2 = new ContextBoundLibrary().define('Library 2').define('Common', () => executed.push('library 2'));
+    const interpreter = new Interpreter([library_1, library_2]);
+    interpreter.interpret(['Library 1']);
+
+    interpreter.validate(['Common', 'Library 2']);
+    interpreter.interpret(['Common', 'Library 2']);
+
+    deq(executed, ['library 1']);
+  });
+
+  it('should not let a scenario that fails validation influence the next', () => {
+    const executed = [];
+    const library_1 = new ContextBoundLibrary().define('Library 1').define('Common', () => executed.push('library 1'));
+    const library_2 = new ContextBoundLibrary().define('Library 2').define('Common', () => executed.push('library 2'));
+    const interpreter = new Interpreter([library_1, library_2]);
+    interpreter.interpret(['Library 1']);
+
+    throws(() => interpreter.validate(['Undefined', 'Library 2']), /Undefined Step/);
+    interpreter.interpret(['Common']);
+
+    deq(executed, ['library 1']);
+  });
+
   it('should utilise macros from different libraries', () => {
     const counter = new Counter();
     const library_1 = new ContextBoundLibrary().define('Blah blah blah', counter.count);
