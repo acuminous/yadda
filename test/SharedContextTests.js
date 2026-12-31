@@ -173,18 +173,21 @@ describe('Shared context', () => {
     createInstance(variadic).run('foo', {}, done);
   });
 
-  it('should reject macro contexts', () => {
-    const pattern = /Step \[foo\] has invalid options.*Contexts are no longer supported/;
-    const define = (...args) => new ContextParamLibrary().define('foo', () => {}, ...args);
-    throws(() => define({ colour: 'green' }), pattern);
-    throws(() => define({ mode: 'green' }), pattern);
-    throws(() => define(Object.create({ colour: 'green' })), pattern);
-    throws(() => define({}, { mode: 'async' }), pattern);
-    throws(() => define(undefined, { mode: 'async' }), pattern);
+  it('should ignore macro contexts', () => {
+    const ctx = { steps: [] };
+    const define = (name) => English.localise(new ContextParamLibrary())[name]('look', (ctx) => ctx.steps.push(ctx.colour), { colour: 'green' });
+    createInstance(define('define')).run('look', ctx);
+    createInstance(define('given')).run('Given look', ctx);
+    deq(ctx.steps, [undefined, undefined]);
   });
 
-  it('should reject macro contexts passed to localised libraries', () => {
-    throws(() => English.localise(new ContextParamLibrary()).given('foo', () => {}, {}, { mode: 'async' }), /has invalid options/);
+  it('should report a fourth argument', () => {
+    const library = English.localise(new ContextParamLibrary());
+    const message = "Step [foo] was defined with four arguments. The options are now the third argument, e.g. define(signature, fn, { mode: 'async' })";
+    throws(() => library.define('foo', () => {}, {}, { mode: 'async' }), { message });
+    throws(() => library.define(['foo', 'bar'], () => {}, undefined, {}), { message });
+    throws(() => library.given('foo', () => {}, {}, { mode: 'async' }), /was defined with four arguments/);
+    library.define('foo', () => {}, {}, undefined);
   });
 
   it('should accept options', () => {
