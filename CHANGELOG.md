@@ -2,6 +2,8 @@
 
 ## 4.0.0
 
+See [Migrating to 4.0](docs/migrating-to-4.md) for how to upgrade from 3.x.
+
 ### Added
 
 - Tables within steps can now have multiline rows, separated by dashed lines containing column separators, e.g. `----|----`. The `table` converter already supported these, but the feature parser ended the step at the first separator. See [docs/feature-files.md](docs/feature-files.md#multiline-table-rows) and https://github.com/acuminous/yadda/issues/144
