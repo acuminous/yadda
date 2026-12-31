@@ -10,7 +10,7 @@ describe('MarkdownFeatureParser', () => {
     it('should produce identical output to the equivalent .feature', () => {
       const from_markdown = parse_markdown('equivalence');
       const from_feature = new FeatureParser().parse(load('equivalence', 'feature'));
-      deq(from_markdown, from_feature);
+      deq(without_source(from_markdown), without_source(from_feature));
     });
   });
 
@@ -152,6 +152,10 @@ describe('MarkdownFeatureParser', () => {
       eq(scenario.steps[0], 'Then it prints `a < b`');
     });
   });
+
+  function without_source(feature) {
+    return JSON.parse(JSON.stringify(feature, (key, value) => (key === 'source' ? undefined : value)));
+  }
 
   function parse_markdown(filename) {
     return new MarkdownFeatureParser().parse(load(filename, 'feature.md'));

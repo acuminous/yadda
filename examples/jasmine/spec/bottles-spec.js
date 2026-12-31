@@ -11,7 +11,7 @@ new Yadda.FeatureFileSearch('features').each(function (file) {
 
     scenarios(feature.scenarios, function (scenario) {
       const state = {};
-      steps(scenario.steps, function (step, done) {
+      steps(scenario, function (step, done) {
         yadda.run(step, { state }, done);
       });
     });

@@ -235,11 +235,23 @@ declare namespace Yadda {
 
   // --- Parsers ---------------------------------------------------------------
 
+  /** Where a feature, rule or step came from. `file` is only known when parsing from a file. */
+  interface Source {
+    file?: string;
+    line: number;
+  }
+
+  /** Where a scenario came from. `steps` holds the line of each of its steps. */
+  interface ScenarioSource extends Source {
+    steps: number[];
+  }
+
   interface ParsedScenario {
     title: string;
     annotations: Record<string, unknown>;
     description: string[];
     steps: string[];
+    source?: ScenarioSource;
   }
 
   interface ParsedRule {
@@ -247,6 +259,7 @@ declare namespace Yadda {
     annotations: Record<string, unknown>;
     description: string[];
     scenarios: ParsedScenario[];
+    source?: Source;
   }
 
   interface ParsedFeature {
@@ -255,6 +268,7 @@ declare namespace Yadda {
     description: string[];
     scenarios: ParsedScenario[];
     rules: ParsedRule[];
+    source?: Source;
   }
 
   interface FeatureParserOptions {
@@ -362,6 +376,8 @@ declare namespace Yadda {
    */
   interface PluginStep {
     name: string;
+    /** Known when a parsed scenario, rather than its array of steps, is passed to `steps`. */
+    source?: Source;
     skip(message?: string): void;
   }
 
@@ -374,7 +390,7 @@ declare namespace Yadda {
     rule(rules: ParsedRule | ParsedRule[], iterator: (rule: ParsedRule) => void): void;
     scenarios(scenarios: ParsedScenario | ParsedScenario[], iterator: (scenario: ParsedScenario, done?: Callback) => void): void;
     scenario(scenarios: ParsedScenario | ParsedScenario[], iterator: (scenario: ParsedScenario, done?: Callback) => void): void;
-    steps?(steps: string[], iterator: (step: PluginStep, done?: Callback) => void): void;
+    steps?(steps: string[] | ParsedScenario, iterator: (step: PluginStep, done?: Callback) => void): void;
   }
 
   interface Plugin {

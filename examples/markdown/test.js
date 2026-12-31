@@ -14,7 +14,7 @@ markdownFeatures.each((file) => {
     function runScenarios(list) {
       scenarios(list, (scenario) => {
         const state = {};
-        steps(scenario.steps, (step) => {
+        steps(scenario, (step) => {
           yadda.run(step, { state });
         });
       });

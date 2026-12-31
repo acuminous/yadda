@@ -68,7 +68,7 @@ Yadda flattens a fresh context for each step. If you assign a top-level primitiv
 ```js
 scenarios(feature.scenarios, (scenario) => {
   const wall = {}; // mutable, shared by reference across the scenario's steps
-  steps(scenario.steps, (step, done) => {
+  steps(scenario, (step, done) => {
     yadda.run(step, { wall }, done);
   });
 });

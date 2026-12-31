@@ -40,7 +40,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
       after(async () => {
         await session.page.close();
       });
-      steps(scenario.steps, (step, done) => {
+      steps(scenario, (step, done) => {
         yadda.run(step, { page: session.page, url }, done);
       });
     });

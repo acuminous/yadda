@@ -121,7 +121,7 @@ new FeatureFileSearch('./test/features').each((file) => {
 
     scenarios(feature.scenarios, (scenario) => {
       const state = {};
-      steps(scenario.steps, (step, done) => {
+      steps(scenario, (step, done) => {
         yadda.run(step, { state }, done);
       });
     });

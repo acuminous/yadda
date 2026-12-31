@@ -8,7 +8,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
 
     scenarios(feature.scenarios, (scenario) => {
       const state = {};
-      steps(scenario.steps, (step, done) => {
+      steps(scenario, (step, done) => {
         yadda.run(step, { state, step }, done);
       });
     });
@@ -16,7 +16,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     rules(feature.rules, (rule) => {
       scenarios(rule.scenarios, (scenario) => {
         const state = {};
-        steps(scenario.steps, (step, done) => {
+        steps(scenario, (step, done) => {
           yadda.run(step, { state, step }, done);
         });
       });

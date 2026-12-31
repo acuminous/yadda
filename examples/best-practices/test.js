@@ -17,7 +17,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
         // Each scenario starts with its own empty state. It has to be a nested
         // object because Yadda gives every step a fresh copy of the context.
         const state = {};
-        steps(scenario.steps, (step, done) => {
+        steps(scenario, (step, done) => {
           yadda.run(step, { state }, done);
         });
       });
