@@ -386,10 +386,10 @@ declare namespace Yadda {
     featureFile(files: string | string[], iterator: (feature: ParsedFeature) => void): void;
     features(features: ParsedFeature | ParsedFeature[], iterator: (feature: ParsedFeature) => void): void;
     feature(features: ParsedFeature | ParsedFeature[], iterator: (feature: ParsedFeature) => void): void;
-    rules(rules: ParsedRule | ParsedRule[], iterator: (rule: ParsedRule) => void): void;
-    rule(rules: ParsedRule | ParsedRule[], iterator: (rule: ParsedRule) => void): void;
-    scenarios(scenarios: ParsedScenario | ParsedScenario[], iterator: (scenario: ParsedScenario, done?: Callback) => void): void;
-    scenario(scenarios: ParsedScenario | ParsedScenario[], iterator: (scenario: ParsedScenario, done?: Callback) => void): void;
+    rules(rules: ParsedFeature | ParsedRule | ParsedRule[], iterator: (rule: ParsedRule) => void): void;
+    rule(rules: ParsedFeature | ParsedRule | ParsedRule[], iterator: (rule: ParsedRule) => void): void;
+    scenarios(scenarios: ParsedFeature | ParsedRule | ParsedScenario | ParsedScenario[], iterator: (scenario: ParsedScenario, done?: Callback) => void): void;
+    scenario(scenarios: ParsedFeature | ParsedRule | ParsedScenario | ParsedScenario[], iterator: (scenario: ParsedScenario, done?: Callback) => void): void;
     steps?(steps: string[] | ParsedScenario, iterator: (step: PluginStep, done?: Callback) => void): void;
   }
 

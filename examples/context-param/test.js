@@ -6,7 +6,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const library = require('./lib/bottles-library');
     const yadda = Yadda.createInstance(library);
 
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       // A mutable object shared by reference across the scenario's steps.
       // Yadda flattens the context afresh for each step, so state has to live
       // on a nested object rather than a top-level key.

@@ -24,7 +24,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
 
     const yadda = Yadda.createInstance(libraries);
 
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       const ctx = { hospitals: { Middleton: MiddletonHospital } };
       steps(scenario, (step, done) => {
         yadda.run(step, { ctx: ctx }, done);

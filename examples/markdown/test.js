@@ -8,11 +8,11 @@ markdownFeatures.each((file) => {
   featureFile(file, (feature) => {
     const yadda = Yadda.createInstance(require('./library'));
 
-    runScenarios(feature.scenarios);
-    rules(feature.rules, (rule) => runScenarios(rule.scenarios));
+    runScenarios(feature);
+    rules(feature, (rule) => runScenarios(rule));
 
-    function runScenarios(list) {
-      scenarios(list, (scenario) => {
+    function runScenarios(subject) {
+      scenarios(subject, (scenario) => {
         const state = {};
         steps(scenario, (step) => {
           yadda.run(step, { state });

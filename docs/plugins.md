@@ -26,7 +26,7 @@ new FeatureFileSearch('./test/features').each((file) => {
   featureFile(file, (feature) => {
     const yadda = createInstance(library);
 
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       const state = {};
       steps(scenario, (step, done) => {
         yadda.run(step, { state }, done);
@@ -86,7 +86,7 @@ new FeatureFileSearch('./test/features').each((file) => {
   featureFile(file, (feature) => {
     const yadda = createInstance(library);
 
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       const state = {};
       steps(scenario, (step, done) => {
         yadda.run(step, { state }, done);
@@ -100,7 +100,7 @@ Pass `{ container }` to `init()` if you'd rather the helpers were attached to an
 
 ## Rules
 
-Every plugin also exposes `rule`/`rules` helpers so [feature-file rules](feature-files.md#rules) nest as their own group. Iterate `feature.rules` alongside `feature.scenarios`:
+Every plugin also exposes `rule`/`rules` helpers so [feature-file rules](feature-files.md#rules) nest as their own group. Pass the feature to both `scenarios` and `rules`:
 
 ```js
 import Yadda from 'yadda';
@@ -113,13 +113,13 @@ new FeatureFileSearch('./test/features').each((file) => {
   featureFile(file, (feature) => {
     const yadda = createInstance(library);
 
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       const state = {};
       steps(scenario, (step, done) => yadda.run(step, { state }, done));
     });
 
-    rules(feature.rules, (rule) => {
-      scenarios(rule.scenarios, (scenario) => {
+    rules(feature, (rule) => {
+      scenarios(rule, (scenario) => {
         const state = {};
         steps(scenario, (step, done) => yadda.run(step, { state }, done));
       });
@@ -127,5 +127,7 @@ new FeatureFileSearch('./test/features').each((file) => {
   });
 });
 ```
+
+`scenarios(feature, ...)` only runs the feature's top-level scenarios, not those inside its rules. If a feature has rules and you do not call `rules`, the plugin throws an error rather than silently leaving them out. To leave them out deliberately, pass the array instead, i.e. `scenarios(feature.scenarios, ...)`.
 
 See the runnable [examples](../examples) for node:test, Mocha, Jasmine, Puppeteer and Playwright setups.

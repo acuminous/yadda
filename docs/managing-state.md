@@ -66,7 +66,7 @@ yadda.run(scenario.steps, { users: {} }, done);
 Yadda flattens a fresh context for each step. If you assign a top-level primitive in one step, a later step may not see it. Keep shared, mutable state on a **nested object** so every step mutates the same reference:
 
 ```js
-scenarios(feature.scenarios, (scenario) => {
+scenarios(feature, (scenario) => {
   const wall = {}; // mutable, shared by reference across the scenario's steps
   steps(scenario, (step, done) => {
     yadda.run(step, { wall }, done);
