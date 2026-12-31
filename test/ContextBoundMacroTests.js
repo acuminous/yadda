@@ -11,18 +11,18 @@ describe('ContextBoundMacro', () => {
   it('should interpret a synchronous step synchronously', () => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.fn, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2 }));
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.fn).interpret('Easy as 1, 2, 3', new Context({ b: 2 }));
 
     ok(execution.executed, 'The step was not executed');
     eq(execution.args.length, 3);
     deq(execution.args, [1, 2, 3]);
-    deq(execution.ctx, { a: 1, b: 2, step: 'Easy as 1, 2, 3' });
+    deq(execution.ctx, { b: 2 });
   });
 
   it('should tolerate too many step arguments for synchronous steps', () => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as 1, 2, 3/), execution.fn, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2 }));
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as 1, 2, 3/), execution.fn).interpret('Easy as 1, 2, 3', new Context({ b: 2 }));
 
     ok(execution.executed, 'The step was not executed');
     eq(execution.args.length, 0);
@@ -31,7 +31,7 @@ describe('ContextBoundMacro', () => {
   it('should tolerate too few step arguments for synchronous steps', () => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d), (\d)/), execution.fn, { a: 1 }).interpret('Easy as 1, 2, 3, 4', new Context({ b: 2 }));
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d), (\d)/), execution.fn).interpret('Easy as 1, 2, 3, 4', new Context({ b: 2 }));
 
     ok(execution.executed, 'The step was not executed');
     eq(execution.args.length, 4);
@@ -40,11 +40,11 @@ describe('ContextBoundMacro', () => {
   it('should interpret a synchronous step asynchronously', (_t, done) => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.fn, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), () => {
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.fn).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), () => {
       ok(execution.executed, 'The step was not executed');
       eq(execution.args.length, 3);
       deq(execution.args, [1, 2, 3]);
-      deq(execution.ctx, { a: 1, b: 2, step: 'Easy as 1, 2, 3' });
+      deq(execution.ctx, { b: 2 });
       done();
     });
   });
@@ -52,11 +52,11 @@ describe('ContextBoundMacro', () => {
   it('should interpret an asynchronous step', (_t, done) => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.afn, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), () => {
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.afn).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), () => {
       ok(execution.executed, 'The step was not executed');
       eq(execution.args.length, 4);
       deq(execution.args.splice(0, 3), [1, 2, 3]);
-      deq(execution.ctx, { a: 1, b: 2, step: 'Easy as 1, 2, 3' });
+      deq(execution.ctx, { b: 2 });
       done();
     });
   });
@@ -64,7 +64,7 @@ describe('ContextBoundMacro', () => {
   it('should fail when too few step arguments for asynchronous steps', (_t, done) => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), 3/), execution.afn, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), (err) => {
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), 3/), execution.afn).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), (err) => {
       ok(err);
       done();
     });
@@ -73,7 +73,7 @@ describe('ContextBoundMacro', () => {
   it('should fail when too many step arguments for asynchronous steps', (_t, done) => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d), (\d)/), execution.afn, { a: 1 }).interpret('Easy as 1, 2, 3, 4', new Context({ b: 2 }), (err) => {
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d), (\d)/), execution.afn).interpret('Easy as 1, 2, 3, 4', new Context({ b: 2 }), (err) => {
       ok(err);
       done();
     });
@@ -82,11 +82,11 @@ describe('ContextBoundMacro', () => {
   it('should support variadic async functions', (_t, done) => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d), (\d)/), execution.vafn, { a: 1 }, undefined, { mode: 'async' }).interpret('Easy as 1, 2, 3, 4', new Context({ b: 2 }), () => {
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d), (\d)/), execution.vafn, undefined, { mode: 'async' }).interpret('Easy as 1, 2, 3, 4', new Context({ b: 2 }), () => {
       ok(execution.executed, 'The step was not executed');
       eq(execution.args.length, 5);
       deq(execution.args.splice(0, 4), [1, 2, 3, 4]);
-      deq(execution.ctx, { a: 1, b: 2, step: 'Easy as 1, 2, 3, 4' });
+      deq(execution.ctx, { b: 2 });
       done();
     });
   });
@@ -94,29 +94,13 @@ describe('ContextBoundMacro', () => {
   it('should execute a promisified step', (_t, done) => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.promise, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), () => {
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.promise).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), () => {
       ok(execution.executed, 'The step was not executed');
       eq(execution.args.length, 3);
       deq(execution.args, [1, 2, 3]);
-      deq(execution.ctx, { a: 1, b: 2, step: 'Easy as 1, 2, 3' });
+      deq(execution.ctx, { b: 2 });
       done();
     });
-  });
-
-  it('should include step name in the context', () => {
-    const execution = new Execution();
-
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.fn, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2 }), fn.noop);
-
-    eq(execution.ctx.step, 'Easy as 1, 2, 3');
-  });
-
-  it('should not override step name in the context if explicitly set', () => {
-    const execution = new Execution();
-
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), execution.fn, { a: 1 }).interpret('Easy as 1, 2, 3', new Context({ b: 2, step: 'Do not override' }), fn.noop);
-
-    eq(execution.ctx.step, 'Do not override');
   });
 
   it('should provide a signature that can be used to compare levenshtein distance', () => {
@@ -136,14 +120,14 @@ describe('ContextBoundMacro', () => {
 
     EventBus.instance().on(/EXECUTE/, listener.listen);
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), fn.noop, { a: 1 }).interpret('Easy as 1, 2, 3', { b: 2 });
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), fn.noop).interpret('Easy as 1, 2, 3', { b: 2 });
 
     eq(1, listener.events.length);
 
     const event = listener.events[0];
     eq(event.name, EventBus.ON_EXECUTE);
     eq(event.data.step, 'Easy as 1, 2, 3');
-    deq(event.data.ctx, { a: 1, b: 2, step: 'Easy as 1, 2, 3' });
+    deq(event.data.ctx, { b: 2 });
     eq(event.data.pattern, '/Easy as (\\d), (\\d), (\\d)/');
     done();
   });
@@ -153,7 +137,7 @@ describe('ContextBoundMacro', () => {
 
     EventBus.instance().on(/DEFINE/, listener.listen);
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), fn.noop, { a: 1 }).interpret('Easy as 1, 2, 3', { b: 2 });
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as (\d), (\d), (\d)/), fn.noop).interpret('Easy as 1, 2, 3', { b: 2 });
 
     eq(1, listener.events.length);
 
@@ -166,11 +150,11 @@ describe('ContextBoundMacro', () => {
   it('should interpret a multiline', () => {
     const execution = new Execution();
 
-    new ContextBoundMacro('Easy', parsed_signature(/Easy as ([^\u0000]*)/), execution.fn, { a: 1 }).interpret('Easy as 1\n2\n3', new Context({ b: 2 }), fn.noop);
+    new ContextBoundMacro('Easy', parsed_signature(/Easy as ([^\u0000]*)/), execution.fn).interpret('Easy as 1\n2\n3', new Context({ b: 2 }), fn.noop);
 
     ok(execution.executed, 'The step was not executed');
     deq(execution.args.splice(0, 1), ['1\n2\n3']);
-    deq(execution.ctx, { a: 1, b: 2, step: 'Easy as 1\n2\n3' });
+    deq(execution.ctx, { b: 2 });
   });
 
   it('should convert parameters', () => {
@@ -193,7 +177,6 @@ describe('ContextBoundMacro', () => {
         ],
       },
       execution.fn,
-      { a: 1 },
     ).interpret('Easy as 1, 2, 3', fn.noop);
 
     ok(execution.executed, 'The step was not executed');
@@ -220,7 +203,6 @@ describe('ContextBoundMacro', () => {
         ],
       },
       execution.fn,
-      { a: 1 },
     ).interpret('Easy as 1, 2, 3, 4', fn.noop);
 
     ok(execution.executed, 'The step was not executed');
@@ -247,7 +229,6 @@ describe('ContextBoundMacro', () => {
         ],
       },
       execution.fn,
-      { a: 1 },
     ).interpret('Easy as 1, 2, 3, 4', fn.noop);
 
     ok(execution.executed, 'The step was not executed');
@@ -264,7 +245,6 @@ describe('ContextBoundMacro', () => {
         converters: [async (value) => value * 2, async (value) => value * 3, async (value) => value * 4],
       },
       execution.fn,
-      { a: 1 },
     ).interpret('Easy as 1, 2, 3', {}, () => {
       ok(execution.executed, 'The step was not executed');
       deq(execution.args.splice(0, 3), [2, 6, 12]);
@@ -282,7 +262,6 @@ describe('ContextBoundMacro', () => {
         converters: [async (value) => value * 2, async (value1, value2) => parseInt(value1, 10) + parseInt(value2, 10), async (value) => value * 3],
       },
       execution.fn,
-      { a: 1 },
     ).interpret('Easy as 1, 2, 3, 4', {}, () => {
       ok(execution.executed, 'The step was not executed');
       deq(execution.args.splice(0, 3), [2, 5, 12]);

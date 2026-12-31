@@ -6,7 +6,7 @@ const assert = require('assert');
 module.exports = Yadda.localisation.English.localise(new Yadda.ContextParamLibrary())
 
   .given('a wall with $NUM green bottles', (ctx, number) => {
-    ctx.wall.bottles = Number(number);
+    ctx.wall = { bottles: Number(number) };
   })
 
   .when('$NUM green bottle accidentally falls', (ctx, number) => {
@@ -18,8 +18,7 @@ module.exports = Yadda.localisation.English.localise(new Yadda.ContextParamLibra
   })
 
   .given('the bottle supplier is unavailable', (ctx) => {
-    // The runnable is threaded in as ctx.step (see test.js), so an
-    // arrow-function step can skip itself at runtime.
+    // Yadda sets ctx.step to the current step, which the plugin lets you skip
     ctx.step.skip();
   })
 

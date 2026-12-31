@@ -27,9 +27,9 @@ new FeatureFileSearch('./test/features').each((file) => {
     const yadda = createInstance(library);
 
     scenarios(feature, (scenario) => {
-      const state = {};
+      const ctx = {};
       steps(scenario, (step, done) => {
-        yadda.run(step, { state }, done);
+        yadda.run(step, ctx, done);
       });
     });
   });
@@ -38,7 +38,7 @@ new FeatureFileSearch('./test/features').each((file) => {
 
 Run it with `node --test`.
 
-Yadda gives each step a fresh copy of the context, so state shared between steps lives on a nested object (`state`) rather than a top-level key. See [Managing State](managing-state.md#a-gotcha-fresh-context-per-step).
+The steps of a scenario share the context, so create a new one for each scenario. See [Managing State](managing-state.md#one-context-per-scenario).
 
 ### Locating failures
 
@@ -57,13 +57,7 @@ You can still pass the array of steps, i.e. `steps(scenario.steps, ...)`, but it
 
 ### Skipping steps at runtime
 
-node:test's `t.skip()` marks a test skipped without throwing, so on its own it would not stop the rest of a scenario. The step-level plugin passes each step to your callback as a runnable exposing a `skip()` that both skips and aborts the remaining steps. With a `ContextParamLibrary`, thread the step through the context so arrow-function steps can reach it:
-
-```js
-steps(scenario, (step, done) => {
-  yadda.run(step, { state, step }, done);
-});
-```
+node:test's `t.skip()` marks a test skipped without throwing, so on its own it would not stop the rest of a scenario. The step-level plugin passes each step to your callback as a runnable exposing a `skip()` that both skips and aborts the remaining steps. Yadda sets `ctx.step` to the runnable, so steps can reach it:
 
 ```js
 .given('the supplier is unavailable', (ctx) => {
@@ -87,9 +81,9 @@ new FeatureFileSearch('./test/features').each((file) => {
     const yadda = createInstance(library);
 
     scenarios(feature, (scenario) => {
-      const state = {};
+      const ctx = {};
       steps(scenario, (step, done) => {
-        yadda.run(step, { state }, done);
+        yadda.run(step, ctx, done);
       });
     });
   });
@@ -114,14 +108,14 @@ new FeatureFileSearch('./test/features').each((file) => {
     const yadda = createInstance(library);
 
     scenarios(feature, (scenario) => {
-      const state = {};
-      steps(scenario, (step, done) => yadda.run(step, { state }, done));
+      const ctx = {};
+      steps(scenario, (step, done) => yadda.run(step, ctx, done));
     });
 
     rules(feature, (rule) => {
       scenarios(rule, (scenario) => {
-        const state = {};
-        steps(scenario, (step, done) => yadda.run(step, { state }, done));
+        const ctx = {};
+        steps(scenario, (step, done) => yadda.run(step, ctx, done));
       });
     });
   });

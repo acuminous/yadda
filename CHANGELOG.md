@@ -10,6 +10,10 @@ See [Migrating to 4.0](docs/migrating-to-4.md) for how to upgrade from 3.x.
 
 ### Breaking
 
+- The steps of a scenario now share the context passed to `run`, so `ctx.wall = new Wall()` is available to later steps. Previously each step received a copy. Reusing a context for several scenarios will therefore carry values from one to the next. See https://github.com/acuminous/yadda/issues/355
+- `ctx.step` is now an object describing the current step, instead of its text, and always replaces any existing value. Use `ctx.step.name` for the text. When using the node:test or Mocha step-level plugin, `ctx.step.skip()` works without adding the step to the context yourself.
+- Removed the macro context, i.e. the third argument to `define`, `given`, `when` and `then`. The options have taken its place, e.g. `define(signature, fn, { mode: 'async' })`. Passing a context throws an error.
+- The `ctx` reported by events is now the scenario context, instead of a copy.
 - A multiline step that starts with a plain dashed line, e.g. `--------`, is no longer ended by one containing column separators, e.g. `----|----`. End it with a plain dashed line instead.
 
 ## 3.2.2

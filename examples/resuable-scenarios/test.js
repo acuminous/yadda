@@ -7,7 +7,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const yadda = Yadda.createInstance(library);
 
     scenarios(feature, (scenario) => {
-      const ctx = { yadda, state: {} };
+      const ctx = { yadda };
       steps(scenario, (step, done) => {
         yadda.run(step, ctx, done);
       });

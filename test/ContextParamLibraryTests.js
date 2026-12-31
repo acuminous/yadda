@@ -19,9 +19,9 @@ describe('ContextParamLibrary', () => {
   it('should be localisable like a standard library', () => {
     const executed = [];
     const library = English.localise(new ContextParamLibrary())
-      .given('a wall with (\\d+) bottles', (ctx) => executed.push(ctx.step))
-      .when('(\\d+) bottle accidentally falls', (ctx) => executed.push(ctx.step))
-      .then('there are (\\d+) bottles left', (ctx) => executed.push(ctx.step));
+      .given('a wall with (\\d+) bottles', (ctx) => executed.push(ctx.step.name))
+      .when('(\\d+) bottle accidentally falls', (ctx) => executed.push(ctx.step.name))
+      .then('there are (\\d+) bottles left', (ctx) => executed.push(ctx.step.name));
 
     new Interpreter(library).interpret(['Given a wall with 100 bottles', 'When 1 bottle accidentally falls', 'Then there are 99 bottles left']);
 

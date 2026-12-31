@@ -47,7 +47,7 @@ const { ContextBoundLibrary, localisation: { English } } = Yadda;
 
 const library = English.localise(new ContextBoundLibrary())
   .given('a user called $name', function (name) {
-    this.ctx.users[name] = new User(name);
+    this.users[name] = new User(name);
   });
 ```
 
@@ -238,7 +238,7 @@ Occasionally you may want a variadic step, in which case Yadda cannot count argu
 .given('a user called $name', function () {
   // Code goes here
   arguments[arguments.length - 1]();
-}, {}, { mode: 'async' });
+}, { mode: 'async' });
 ```
 
 ## Dynamic Library Selection

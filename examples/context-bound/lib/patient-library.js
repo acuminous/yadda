@@ -9,7 +9,7 @@ const gender = {
 module.exports = new Yadda.ContextBoundLibrary()
 
   .define('$patientName is a patient at $hospitalName hospital.', function (patientName, hospitalName) {
-    this.ctx.patient = {
+    this.patient = {
       name: patientName,
       gender: gender[patientName],
       chart: function () {
@@ -26,11 +26,11 @@ module.exports = new Yadda.ContextBoundLibrary()
         };
       },
     };
-    this.ctx.hospital = this.ctx.hospitals[hospitalName];
+    this.hospital = this.hospitals[hospitalName];
   })
 
   .define('His chart should reflect all of the above', function () {
-    const patient = this.ctx.patient;
+    const patient = this.patient;
     const chart = patient.chart();
     assert.equal(chart.name, patient.name);
     assert.equal(chart.gender, patient.gender);

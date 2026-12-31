@@ -1,6 +1,6 @@
 const { describe, it } = require('node:test');
 const { equal: eq, deepEqual: deq, ok } = require('node:assert');
-const { plugins } = require('../lib/index');
+const { ContextParamLibrary, createInstance, plugins } = require('../lib/index');
 
 const scenario = {
   title: 'Bottles',
@@ -84,6 +84,20 @@ describe('StepLevelPlugin', () => {
         eq(error.stack, stack);
       });
 
+      it('should let steps skip the rest of the scenario', () => {
+        const executed = [];
+        const library = new ContextParamLibrary().define('Given A', (ctx) => ctx.step.skip()).define('When B', () => executed.push('When B'));
+        const yadda = createInstance(library);
+        const ctx = {};
+        const tests = collect(init, (steps) => steps(scenario, (step, done) => yadda.run(step, ctx, done)));
+        run_all(tests);
+        deq(
+          tests.map((test) => test.skipped),
+          [true, true],
+        );
+        deq(executed, []);
+      });
+
       it('should tolerate failures which are not errors', () => {
         const [test] = collect(init, (steps) => steps(scenario, (_step, done) => done('Oh Noes!')));
         eq(test.run(), 'Oh Noes!');
@@ -95,7 +109,10 @@ describe('StepLevelPlugin', () => {
     const tests = [];
     const container = {
       describe: () => {},
-      it: (title, ...args) => tests.push({ title, run: () => run(args.pop()) }),
+      it: (title, ...args) => {
+        const test = { title, run: () => run(args.pop(), () => (test.skipped = true)) };
+        tests.push(test);
+      },
     };
     iterator(init(container).steps);
     return tests;
@@ -105,14 +122,18 @@ describe('StepLevelPlugin', () => {
     for (const test of tests) test.run();
   }
 
-  function run(fn) {
+  function run(fn, on_skip) {
     let failure;
     const done = (err) => {
       failure = err;
     };
-    const args = fn.length === 1 ? [done] : [{ skip: () => {} }, done];
+    const abort = () => {
+      on_skip();
+      throw new Error('Skipped');
+    };
+    const args = fn.length === 1 ? [done] : [{ skip: on_skip }, done];
     try {
-      fn.apply({ skip: () => {} }, args);
+      fn.apply({ skip: abort }, args);
     } catch (err) {
       failure = err;
     }

@@ -25,20 +25,20 @@ describe('ContextBoundLibrary', () => {
   });
 
   it('should hold String mapped macros when options are specified', () => {
-    const library = new ContextBoundLibrary().define('foo', fn.noop, {}, {});
+    const library = new ContextBoundLibrary().define('foo', fn.noop, { mode: 'sync' });
     ok(library.get_macro('foo'), 'Macro should have been defined');
     ok(library.get_macro(/foo/), 'Macro should have been defined');
   });
 
   it('should hold RegExp mapped macros when options are specified', () => {
-    const library = new ContextBoundLibrary().define(/bar/, fn.noop, {}, {});
+    const library = new ContextBoundLibrary().define(/bar/, fn.noop, { mode: 'sync' });
 
     ok(library.get_macro(/bar/), 'Macro should have been defined');
     ok(library.get_macro('bar'), 'Macro should have been defined');
   });
 
   it('should support aliased macros when options are specified', () => {
-    const library = new ContextBoundLibrary().define([/bar/, /foo/], {}, { mode: 'async' });
+    const library = new ContextBoundLibrary().define([/bar/, /foo/], fn.noop, { mode: 'async' });
     ok(library.get_macro(/bar/), 'Macro should have been defined');
     ok(library.get_macro(/foo/), 'Macro should have been defined');
   });

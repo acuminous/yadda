@@ -10,11 +10,11 @@ const ADULT = { age: 40 };
 module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
   .given('the customer is $age years old', (ctx, age) => {
-    ctx.state.customer = { age };
+    ctx.customer = { age };
   })
 
   .when('the customer requests the wine list', (ctx) => {
-    ctx.state.wineList = ctx.state.restaurant.getWineList();
+    ctx.wineList = ctx.restaurant.getWineList();
   })
 
   // Aliases let the specification use whichever phrasing reads naturally
@@ -27,37 +27,37 @@ module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
   })
 
   .then('they are served $quantity bottles? of the $wine', (ctx, quantity, wine) => {
-    assert.deepEqual(ctx.state.response, { status: 'served', wine, quantity });
+    assert.deepEqual(ctx.response, { status: 'served', wine, quantity });
   })
 
   .then('it is no longer on the wine list', (ctx) => {
-    const { restaurant, requestedWine, wineList } = ctx.state;
+    const { restaurant, requestedWine, wineList } = ctx;
     assert(wineList.includes(requestedWine), `${requestedWine} was not on the wine list to begin with`);
     assert(!restaurant.getWineList().includes(requestedWine), `${requestedWine} is still on the wine list`);
   })
 
   .then('they are told that only $quantity bottles are left', (ctx, quantity) => {
-    assert.deepEqual(ctx.state.response, { status: 'insufficient', remaining: quantity });
+    assert.deepEqual(ctx.response, { status: 'insufficient', remaining: quantity });
   })
 
   .then('they are told that it is unavailable', (ctx) => {
-    assert.equal(ctx.state.response.status, 'unavailable');
+    assert.equal(ctx.response.status, 'unavailable');
   })
 
   .then('offered the $wine', (ctx, wine) => {
-    assert.equal(ctx.state.response.alternative, wine);
+    assert.equal(ctx.response.alternative, wine);
   })
 
   .then('are not offered an alternative', (ctx) => {
-    assert.equal(ctx.state.response.alternative, undefined);
+    assert.equal(ctx.response.alternative, undefined);
   })
 
   .then('they are refused because they are under $age', (ctx, age) => {
-    assert.deepEqual(ctx.state.response, { status: 'refused', minimumAge: age });
+    assert.deepEqual(ctx.response, { status: 'refused', minimumAge: age });
   });
 
 function order(ctx, wine, quantity) {
-  const { restaurant, customer = ADULT } = ctx.state;
-  ctx.state.requestedWine = wine;
-  ctx.state.response = restaurant.order(customer, wine, quantity);
+  const { restaurant, customer = ADULT } = ctx;
+  ctx.requestedWine = wine;
+  ctx.response = restaurant.order(customer, wine, quantity);
 }

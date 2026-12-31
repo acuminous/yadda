@@ -27,9 +27,9 @@ describe('Competition', () => {
   it('should decide tie breakers by prefering to macro from the same library as the previous winner', () => {
     const library1 = { name: 'l1' };
     const library2 = { name: 'l2' };
-    const previous_match = new ContextBoundMacro('previous', parsed_signature(/whatever/), fn.noop, {}, library1);
-    const best_match = new ContextBoundMacro('best', parsed_signature(/given 1 (.*) patient/), fn.noop, {}, library1);
-    const equal_match = new ContextBoundMacro('equal', parsed_signature(/given 1 (.+) patient/), fn.noop, {}, library2);
+    const previous_match = new ContextBoundMacro('previous', parsed_signature(/whatever/), fn.noop, library1);
+    const best_match = new ContextBoundMacro('best', parsed_signature(/given 1 (.*) patient/), fn.noop, library1);
+    const equal_match = new ContextBoundMacro('equal', parsed_signature(/given 1 (.+) patient/), fn.noop, library2);
     const competition = new Competition('given 1 male patient', [best_match, equal_match], previous_match);
 
     eq(competition.clear_winner().signature, best_match.signature);
@@ -37,9 +37,9 @@ describe('Competition', () => {
 
   it('should support joint winners', () => {
     const library1 = { name: 'l1' };
-    const previous_match = new ContextBoundMacro('previous', parsed_signature(/whatever/), fn.noop, {}, library1);
-    const best_match = new ContextBoundMacro('best', parsed_signature(/given 1 (.*) patient/), fn.noop, {}, library1);
-    const equal_match = new ContextBoundMacro('equal', parsed_signature(/given 1 (.+) patient/), fn.noop, {}, library1);
+    const previous_match = new ContextBoundMacro('previous', parsed_signature(/whatever/), fn.noop, library1);
+    const best_match = new ContextBoundMacro('best', parsed_signature(/given 1 (.*) patient/), fn.noop, library1);
+    const equal_match = new ContextBoundMacro('equal', parsed_signature(/given 1 (.+) patient/), fn.noop, library1);
     const competition = new Competition('given 1 male patient', [best_match, equal_match], previous_match);
 
     throws(() => {
