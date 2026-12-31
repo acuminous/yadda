@@ -1,5 +1,11 @@
 # Change Log
 
+## 3.2.2
+
+### Fixed
+
+- Example table headings and values are now treated literally when substituting placeholders. Previously a heading containing a regular expression character (e.g. `Price ($)` or `a+b`) could throw, be left unsubstituted, or match the wrong placeholder, and a value containing a replacement pattern (e.g. `$$` or `$&`) was altered. If you worked around this by escaping characters in a heading or doubling `$` in a value, remove the extra characters. See https://github.com/acuminous/yadda/issues/360
+
 ## 3.2.0
 
 ### Added

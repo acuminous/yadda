@@ -372,6 +372,23 @@ describe('FeatureParser', () => {
       eq(scenarios[1].steps[2], '2 2 10:23');
     });
 
+    it('should treat regular expression characters in example table headings literally', () => {
+      const specification = ['Scenario: Pay [Price ($)]', '  Given [Price ($)] and [a+b] and [c(d] and [c.d] and [cxd]', 'Where:', '  Price ($) | a+b | c(d | c.d', '  1         | 2   | 3   | 4'].join('\n');
+      const scenarios = new FeatureParser().parse(specification).scenarios;
+      eq(scenarios[0].title, 'Pay 1');
+      deq(scenarios[0].steps, ['Given 1 and 2 and 3 and 4 and [cxd]']);
+    });
+
+    it('should insert example table values containing replacement patterns literally', () => {
+      const values = ['pa$$word', 'x$&y', "x$'y", 'x$`y', '$1'];
+      const specification = ['Scenario: Password', '  Given the password is [password] today', 'Where:', '  password'].concat(values.map((value) => `  ${value}`)).join('\n');
+      const scenarios = new FeatureParser().parse(specification).scenarios;
+      deq(
+        scenarios.map((scenario) => scenario.steps[0]),
+        values.map((value) => `Given the password is ${value} today`),
+      );
+    });
+
     it('should expand multiline step scenarios from example table', () => {
       const scenarios = parse_file('example_table/multiline_step_example_table').scenarios;
       eq(scenarios.length, 2);
