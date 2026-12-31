@@ -14,9 +14,9 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const libraries = require_feature_libraries(feature);
     const yadda = Yadda.createInstance(libraries);
 
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       const state = {};
-      steps(scenario.steps, (step, done) => {
+      steps(scenario, (step, done) => {
         yadda.run(step, { state }, done);
       });
     });

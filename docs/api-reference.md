@@ -102,10 +102,13 @@ const feature = new parsers.FeatureParser([options]).parse(text, [next]);
 {
   title: string,
   annotations: { [name]: value },
-  scenarios: [{ title, annotations, steps: string[] }],
-  rules: [{ title, annotations, scenarios: [...] }],
+  scenarios: [{ title, annotations, steps: string[], source: { file, line, steps: number[] } }],
+  rules: [{ title, annotations, scenarios: [...], source: { file, line } }],
+  source: { file, line },
 }
 ```
+
+`source` says where each part of the feature came from. `source.steps` holds the line of each of the scenario's steps, including any from a background. `file` is only present when parsing from a file.
 
 ## EventBus
 

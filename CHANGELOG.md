@@ -2,6 +2,12 @@
 
 ## 3.2.2
 
+### Added
+
+- Parsed features, rules and scenarios now have a `source`, containing their line number and, when parsed from a file, the file name. A scenario's `source` also contains the line number of each step. `steps` is still an array of strings. If you compare whole parsed features, you may need to allow for the new property. See https://github.com/acuminous/yadda/issues/356
+- The `steps` function of the step-level plugins now accepts a scenario as well as an array of steps, i.e. `steps(scenario, ...)`. When given a scenario, a failing step reports its feature file and line number at the top of its stack trace, and the step passed to your callback has a `source`. See [docs/plugins.md](docs/plugins.md#locating-failures).
+- Similarly, the `scenarios` function of every plugin now accepts a feature or rule, and `rules` accepts a feature, i.e. `scenarios(feature, ...)`, `rules(feature, ...)` and `scenarios(rule, ...)`. Arrays still work. If you use `scenarios(feature, ...)` with a feature that has rules, but do not call `rules`, an error is thrown rather than the rules being silently left out. See [docs/plugins.md](docs/plugins.md#rules).
+
 ### Fixed
 
 - Example table headings and values are now treated literally when substituting placeholders. Previously a heading containing a regular expression character (e.g. `Price ($)` or `a+b`) could throw, be left unsubstituted, or match the wrong placeholder, and a value containing a replacement pattern (e.g. `$$` or `$&`) was altered. If you worked around this by escaping characters in a heading or doubling `$` in a value, remove the extra characters. See https://github.com/acuminous/yadda/issues/360

@@ -6,9 +6,9 @@ new Yadda.FeatureFileSearch('features').each(function (file) {
     const library = require('./bottles-library');
     const yadda = Yadda.createInstance(library);
 
-    scenarios(feature.scenarios, function (scenario) {
+    scenarios(feature, function (scenario) {
       const state = {};
-      steps(scenario.steps, function (step, done) {
+      steps(scenario, function (step, done) {
         yadda.run(step, { state }, done);
       });
     });

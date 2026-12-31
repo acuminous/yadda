@@ -9,15 +9,15 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const yadda = Yadda.createInstance([cellarLibrary, orderingLibrary]);
 
     // Scenarios outside a rule are listed separately from those inside one
-    runScenarios(feature.scenarios);
-    rules(feature.rules, (rule) => runScenarios(rule.scenarios));
+    runScenarios(feature);
+    rules(feature, (rule) => runScenarios(rule));
 
-    function runScenarios(list) {
-      scenarios(list, (scenario) => {
+    function runScenarios(subject) {
+      scenarios(subject, (scenario) => {
         // Each scenario starts with its own empty state. It has to be a nested
         // object because Yadda gives every step a fresh copy of the context.
         const state = {};
-        steps(scenario.steps, (step, done) => {
+        steps(scenario, (step, done) => {
           yadda.run(step, { state }, done);
         });
       });

@@ -29,7 +29,7 @@ const yadda = Yadda.createInstance(library);
 
 new Yadda.FeatureFileSearch('features').each((file) => {
   featureFile(file, (feature) => {
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       // A fresh page per scenario, opened once (not once per step), which is how
       // state is cleared between scenarios. before/after run inside the
       // scenario's describe block, so they fire once around its steps.
@@ -40,7 +40,7 @@ new Yadda.FeatureFileSearch('features').each((file) => {
       after(async () => {
         await session.page.close();
       });
-      steps(scenario.steps, (step, done) => {
+      steps(scenario, (step, done) => {
         yadda.run(step, { page: session.page, url }, done);
       });
     });

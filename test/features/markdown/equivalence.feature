@@ -1,5 +1,11 @@
+###
+  Equivalence fixture: this must parse to the identical export() as
+  equivalence.feature.md, so each line has the same number in both files.
+###
+
 @feature-level
 @issue=1234
+
 Feature: Shopping cart
 
 As a shopper
@@ -31,6 +37,7 @@ product | stock
 Widget  | 3
 Gadget  | 0
 ---
+
 Then "Widget" should be in stock
 
 Scenario Outline: applying discount codes
@@ -45,6 +52,7 @@ code    | expected
 HALFOFF | 50.00
 TENOFF  | 90.00
 NONE    | 100.00
+
 
 @pending
 Scenario: emptying the cart

@@ -119,9 +119,9 @@ new FeatureFileSearch('./test/features').each((file) => {
   featureFile(file, (feature) => {
     const yadda = createInstance(library);
 
-    scenarios(feature.scenarios, (scenario) => {
+    scenarios(feature, (scenario) => {
       const state = {};
-      steps(scenario.steps, (step, done) => {
+      steps(scenario, (step, done) => {
         yadda.run(step, { state }, done);
       });
     });
