@@ -6,15 +6,21 @@ See [Migrating to 4.0](docs/migrating-to-4.md) for how to upgrade from 3.x.
 
 ### Added
 
+- `createInstance(libraries, context, { affinity: 'none' })` reports equally good steps from different libraries as ambiguous, instead of preferring the library used by the previous step. See [docs/step-libraries.md](docs/step-libraries.md#library-affinity) and https://github.com/acuminous/yadda/issues/358
 - Tables within steps can now have multiline rows, separated by dashed lines containing column separators, e.g. `----|----`. The `table` converter already supported these, but the feature parser ended the step at the first separator. See [docs/feature-files.md](docs/feature-files.md#multiline-table-rows) and https://github.com/acuminous/yadda/issues/144
 
 ### Breaking
 
+- The library used by one scenario no longer influences which steps are chosen for the next. Previously a scenario could pass as part of a suite, but fail when run on its own. Yadda recognises a scenario by the context passed to `run`. See https://github.com/acuminous/yadda/issues/358
 - The steps of a scenario now share the context passed to `run`, so `ctx.wall = new Wall()` is available to later steps. Previously each step received a copy. Reusing a context for several scenarios will therefore carry values from one to the next. See https://github.com/acuminous/yadda/issues/355
 - `ctx.step` is now an object describing the current step, instead of its text, and always replaces any existing value. Use `ctx.step.name` for the text. When using the node:test or Mocha step-level plugin, `ctx.step.skip()` works without adding the step to the context yourself.
 - Removed the macro context, i.e. the third argument to `define`, `given`, `when` and `then`. The options have taken its place, e.g. `define(signature, fn, { mode: 'async' })`. Passing a context throws an error.
 - The `ctx` reported by events is now the scenario context, instead of a copy.
 - A multiline step that starts with a plain dashed line, e.g. `--------`, is no longer ended by one containing column separators, e.g. `----|----`. End it with a plain dashed line instead.
+
+### Fixed
+
+- After a step ran other steps using the same context, the following step could come from a different library than the one validated, or be reported as ambiguous.
 
 ## 3.2.2
 

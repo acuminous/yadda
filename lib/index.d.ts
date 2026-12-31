@@ -46,12 +46,22 @@ declare namespace Yadda {
 
   // --- Interpreter -----------------------------------------------------------
 
+  interface InterpreterOptions {
+    /**
+     * How to choose between equally good steps from different libraries.
+     * `scenario` (the default) prefers the library used by the previous step
+     * of the same scenario, i.e. the previous step run with the same context.
+     * `none` reports the step as ambiguous.
+     */
+    affinity?: 'scenario' | 'none';
+  }
+
   /**
    * The interpreter. Usually created via `Yadda.createInstance`. Maps the lines
    * of a scenario onto the step functions provided by one or more libraries.
    */
   class Yadda {
-    constructor(libraries?: BaseLibrary | BaseLibrary[], interpreterContext?: Properties);
+    constructor(libraries?: BaseLibrary | BaseLibrary[], interpreterContext?: Properties, options?: InterpreterOptions);
 
     interpreter: Interpreter;
 
@@ -76,9 +86,9 @@ declare namespace Yadda {
   }
 
   class Interpreter {
-    constructor(libraries?: BaseLibrary | BaseLibrary[]);
+    constructor(libraries?: BaseLibrary | BaseLibrary[], options?: InterpreterOptions);
     requires(libraries: BaseLibrary | BaseLibrary[]): this;
-    validate(scenario: Step | Step[]): void;
+    validate(scenario: Step | Step[], scenarioContext?: object): void;
     interpret(scenario: Step | Step[], scenarioContext?: Properties, next?: Callback): void;
     interpret_step(step: Step, scenarioContext: Properties, next?: Callback): void;
   }
@@ -421,5 +431,5 @@ declare namespace Yadda {
    * Read `node_modules/yadda/docs/best-practices.md` before writing features
    * or step libraries.
    */
-  function createInstance(libraries?: BaseLibrary | BaseLibrary[], interpreterContext?: Properties): Yadda;
+  function createInstance(libraries?: BaseLibrary | BaseLibrary[], interpreterContext?: Properties, options?: InterpreterOptions): Yadda;
 }
