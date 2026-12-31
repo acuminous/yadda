@@ -15,7 +15,14 @@
     "node": ">=20"
   },
   "files": [
-    "lib"
+    "lib",
+    "docs",
+    "examples",
+    "!examples/**/node_modules",
+    "!examples/**/package-lock.json",
+    "!examples/**/test-results",
+    "!examples/**/playwright-report",
+    "AGENTS.md"
   ],
   "devDependencies": {
     "@biomejs/biome": "^2.5.8",

@@ -1,21 +1,15 @@
 const Yadda = require('yadda');
-const assert = require('assert');
 
-module.exports = (function () {
-  const ONE_DAY_IN_MILLIS = 24 * 60 * 60 * 1000;
+const ONE_DAY_IN_MILLIS = 24 * 60 * 60 * 1000;
+const NUMBERS = { one: 1, two: 2, three: 3 };
 
-  const dictionary = new Yadda.Dictionary().define('NUM', /(\d+)/);
+const dictionary = new Yadda.Dictionary().define('number', /(one|two|three)/, (word, cb) => cb(null, NUMBERS[word]));
 
-  const library = new Yadda.ContextBoundLibrary(dictionary).define('He was admitted to the $speciality ward with $complaint $num days ago.', function (speciality, complaint, daysAgo, next) {
-    const patient = this.ctx.patient;
+module.exports = new Yadda.ContextBoundLibrary(dictionary)
+
+  .define('He was admitted to the $speciality ward with $complaint $number days ago.', function (speciality, complaint, daysAgo) {
+    const { patient, hospital } = this.ctx;
     patient.speciality = speciality;
     patient.complaint = complaint;
-    const hospital = this.ctx.hospital;
-    const ward = hospital.getWard(speciality);
-    const admission = new Date().getTime() - ONE_DAY_IN_MILLIS * 2;
-    const bed = ward.admit(patient, admission);
-    next();
+    hospital.getWard(speciality).admit(patient, Date.now() - ONE_DAY_IN_MILLIS * daysAgo);
   });
-
-  return library;
-})();

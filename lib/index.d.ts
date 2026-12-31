@@ -127,6 +127,8 @@ declare namespace Yadda {
   /**
    * A step library that passes the scenario context as the first argument to
    * every step, so steps can be plain arrow functions and never need `this`.
+   *
+   * Read `node_modules/yadda/docs/best-practices.md` before writing steps.
    */
   class ContextParamLibrary implements BaseLibrary {
     constructor(dictionary?: Dictionary);
@@ -141,6 +143,8 @@ declare namespace Yadda {
   /**
    * A step library that binds the scenario context to `this`. Steps must be
    * `function` expressions, not arrow functions.
+   *
+   * Read `node_modules/yadda/docs/best-practices.md` before writing steps.
    */
   class ContextBoundLibrary implements BaseLibrary {
     constructor(dictionary?: Dictionary);
@@ -158,7 +162,11 @@ declare namespace Yadda {
 
   // --- Dictionary ------------------------------------------------------------
 
-  /** Reusable terms and converters. */
+  /**
+   * Reusable terms and converters.
+   *
+   * Read `node_modules/yadda/docs/best-practices.md` before writing terms.
+   */
   class Dictionary {
     constructor(prefix?: string);
 
@@ -388,6 +396,11 @@ declare namespace Yadda {
 
   // --- Factory ---------------------------------------------------------------
 
-  /** Creates a {@link Yadda} interpreter for one or more libraries. */
+  /**
+   * Creates a {@link Yadda} interpreter for one or more libraries.
+   *
+   * Read `node_modules/yadda/docs/best-practices.md` before writing features
+   * or step libraries.
+   */
   function createInstance(libraries?: BaseLibrary | BaseLibrary[], interpreterContext?: Properties): Yadda;
 }

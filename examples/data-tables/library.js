@@ -1,53 +1,42 @@
+const assert = require('node:assert');
 const Yadda = require('yadda');
-const English = Yadda.localisation.English;
-const Dictionary = Yadda.Dictionary;
-const assert = require('assert');
 
-module.exports = (function () {
-  let list_total;
-  let table_totals;
+const { English } = Yadda.localisation;
+const { converters } = Yadda;
 
-  const dictionary = new Dictionary()
-    .define('totals', /(\d+)/, Yadda.converters.integer)
-    .define('list', /([^\u0000]*)/, Yadda.converters.list)
-    .define('table', /([^\u0000]*)/, Yadda.converters.table);
+const dictionary = new Yadda.Dictionary()
+  .define('total', /(\d+)/, converters.integer)
+  .define('list', /([^\u0000]*)/, converters.list)
+  .define('table', /([^\u0000]*)/, converters.table);
 
-  const library = English.localise(new Yadda.ContextParamLibrary(dictionary))
+const sum = (numbers) => numbers.reduce((total, number) => total + Number(number), 0);
+const countWords = (text) => text.trim().split(/\s+/).length;
 
-    .given('a list of integers\n$list', (ctx, list) => {
-      list_total = 0;
-      for (let i = 0; i < list.length; i++) {
-        list_total += parseInt(list[i]);
-      }
-    })
+module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
-    .then('the total should be $total', (ctx, expected) => {
-      assert.equal(list_total, expected);
-    })
+  .given('a list of integers\n$list', (ctx, list) => {
+    ctx.state.total = sum(list);
+  })
 
-    .given('a table of data\n$table', (ctx, table) => {
-      table_totals = { left: 0, right: 0 };
-      for (let i = 0; i < table.length; i++) {
-        table_totals.left += parseInt(table[i].left);
-        table_totals.right += parseInt(table[i].right);
-      }
-    })
+  .then('the total should be $total', (ctx, expected) => {
+    assert.equal(ctx.state.total, expected);
+  })
 
-    .then('the $key total should be $total', (ctx, key, expected) => {
-      assert.equal(table_totals[key], expected);
-    })
+  .given('a table of data\n$table', (ctx, table) => {
+    ctx.state.totals = {
+      left: sum(table.map((row) => row.left)),
+      right: sum(table.map((row) => row.right)),
+    };
+  })
 
-    .given('some Shakespeare\n$table', (ctx, table) => {
-      table_totals = { 'Henry V': 0, 'Romeo and Juliet': 0 };
-      for (let i = 0; i < table.length; i++) {
-        table_totals['Henry V'] += table['Henry V'].split(/\s/).length;
-        table_totals['Romeo and Juliet'] += table['Romeo and Juliet'].split(/\s/).length;
-      }
-    })
+  .then('the $column total should be $total', (ctx, column, expected) => {
+    assert.equal(ctx.state.totals[column], expected);
+  })
 
-    .then('the $extract extract should have $total words', (ctx, extract, expected) => {
-      assert.equal(extract.split(/\W/).length, expected);
-    });
+  .given('some Shakespeare\n$table', (ctx, table) => {
+    ctx.state.extracts = table;
+  })
 
-  return library;
-})();
+  .then('the $play extract should have $total words', (ctx, play, expected) => {
+    assert.equal(sum(ctx.state.extracts.map((row) => countWords(row[play]))), expected);
+  });

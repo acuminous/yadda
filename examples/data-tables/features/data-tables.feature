@@ -39,5 +39,5 @@ Scenario: Multiline Table
     swords for lack of argument | and Juliet is the sun
     -----------------------------------------------------
 
-    Then the Henry V extract should have 14 words
+    Then the Henry V extract should have 15 words
     And the Romeo and Juliet extract should have 15 words

@@ -1,11 +1,11 @@
-const Wall = function (items) {
-  this.items = items;
-  this.fall = function (n) {
+class Wall {
+  constructor(items) {
+    this.items = items;
+  }
+
+  fall(n) {
     this.items -= n;
-  };
-  this.returned = function () {
-    this.items++;
-  };
-};
+  }
+}
 
 module.exports = Wall;

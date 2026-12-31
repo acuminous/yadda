@@ -1,6 +1,6 @@
 # Managing State
 
-It's common to set up data in one step and refer to it in a later one. The simplest approach is a property on the library closure, but when you need to share state _between steps in separate libraries_ you should use Yadda's scenario context.
+It's common to set up data in one step and refer to it in a later one. Use Yadda's scenario context for this. Avoid keeping state in a variable alongside the library: it is shared by every scenario, so one scenario can affect the next, and steps in other libraries cannot reach it.
 
 ## The Scenario Context
 

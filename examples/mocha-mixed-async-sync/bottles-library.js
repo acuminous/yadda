@@ -1,41 +1,38 @@
+const assert = require('node:assert');
 const Yadda = require('yadda');
-const English = Yadda.localisation.English;
-const Dictionary = Yadda.Dictionary;
-const assert = require('assert');
 
-module.exports = (function () {
-  let wall;
-  const dictionary = new Dictionary().define('NUM', /(\d+)/);
-  const library = English.localise(new Yadda.ContextParamLibrary(dictionary))
+const { English } = Yadda.localisation;
 
-    .given('a $NUM foot wall', (ctx, height, next) => {
-      wall = new Wall();
-      next();
-    })
+const dictionary = new Yadda.Dictionary().define('NUM', /(\d+)/, Yadda.converters.integer);
 
-    .given('$NUM green bottles are standing on the wall', (ctx, number_of_bottles, next) => {
-      wall.bottles = number_of_bottles;
-      next();
-    })
-
-    .when('$NUM green bottle accidentally falls', (ctx, number_of_falling_bottles) => {
-      wall.fall(number_of_falling_bottles);
-    })
-
-    .then('there (?:are|are still) $NUM green bottles standing on the wall', (ctx, number_of_bottles, next) => {
-      assert.equal(number_of_bottles, wall.bottles);
-      next();
-    });
-
-  const Wall = function (bottles) {
+class Wall {
+  constructor(bottles = 0) {
     this.bottles = bottles;
-    this.fall = function (n) {
-      this.bottles -= n;
-    };
-    this.returned = function () {
-      this.bottles++;
-    };
-  };
+  }
 
-  return library;
-})();
+  fall(n) {
+    this.bottles -= n;
+  }
+}
+
+// Synchronous and asynchronous (callback) steps can be mixed in one library.
+module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
+
+  .given('a $NUM foot wall', (ctx, height, next) => {
+    ctx.state.wall = new Wall();
+    next();
+  })
+
+  .given('$NUM green bottles are standing on the wall', (ctx, number_of_bottles, next) => {
+    ctx.state.wall.bottles = number_of_bottles;
+    next();
+  })
+
+  .when('$NUM green bottle accidentally falls', (ctx, number_of_falling_bottles) => {
+    ctx.state.wall.fall(number_of_falling_bottles);
+  })
+
+  .then('there (?:are|are still) $NUM green bottles standing on the wall', (ctx, number_of_bottles, next) => {
+    assert.equal(ctx.state.wall.bottles, number_of_bottles);
+    next();
+  });

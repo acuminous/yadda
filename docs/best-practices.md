@@ -4,6 +4,8 @@ Yadda is designed to let executable specifications read like natural description
 
 There is deliberate overlap between them. Good implementation techniques exist partly to make better specifications possible, so the relevant rules link between the two sections.
 
+The [best practices example](../examples/best-practices) is a small, runnable suite that puts these guidelines together.
+
 # Writing Features and Scenarios
 
 ## Rule 1: Simplicity above all
@@ -169,18 +171,18 @@ When several examples demonstrate the same behaviour using different values, avo
 Scenario: An alternative is offered when a wine has sold out
 
     Given an extensive wine list
-    And $requestedWine has sold out
-    And $alternativeWine is the closest alternative
+    And the [requested wine] has sold out
+    And the [alternative wine] is the closest alternative
 
     When the customer requests the wine list
-    And asks for $requestedWine
+    And asks for the [requested wine]
 
     Then they are told that it is unavailable
-    And offered $alternativeWine
+    And offered the [alternative wine]
 
     Where:
-        requestedWine                 | alternativeWine
-        Sancerre "Les Baronnes" 2023 | Pouilly-Fumé "La Moynerie" 2023
+        requested wine                | alternative wine
+        Sancerre "Les Baronnes" 2023  | Pouilly-Fumé "La Moynerie" 2023
         ...                           | ...
 ```
 

@@ -15,17 +15,14 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const yadda = Yadda.createInstance(libraries);
 
     scenarios(feature.scenarios, (scenario) => {
+      const state = {};
       steps(scenario.steps, (step, done) => {
-        yadda.run(step, done);
+        yadda.run(step, { state }, done);
       });
     });
   });
 });
 
 function require_feature_libraries(feature) {
-  return feature.annotations.libraries.split(', ').reduce(require_library, []);
-}
-
-function require_library(libraries, library) {
-  return libraries.concat(require(`./lib/${library}-steps`));
+  return feature.annotations.libraries.split(', ').map((name) => require(`./lib/${name}-steps`));
 }

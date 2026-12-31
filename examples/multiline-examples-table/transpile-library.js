@@ -1,44 +1,33 @@
-const Yadda = require('yadda');
-const English = Yadda.localisation.English;
-const Dictionary = Yadda.Dictionary;
+const assert = require('node:assert');
 const babel = require('babel');
+const Yadda = require('yadda');
 
-module.exports = (function () {
-  let case_description;
-  let es6_code;
-  const cases = {};
+const { English } = Yadda.localisation;
 
-  const dictionary = new Dictionary().define('CASE', /(\w+)/, unique).define('CODE', /([^\u0000]*)/);
-  const library = English.localise(new Yadda.ContextParamLibrary(dictionary))
+// Deliberately shared between scenarios, to check each case is only used once.
+// Anything belonging to a single scenario should live on the context instead.
+const cases = new Set();
 
-    .given('I need to transpile $CASE', (ctx, s, next) => {
-      case_description = s;
-      next();
-    })
+const dictionary = new Yadda.Dictionary().define('CASE', /(\w+)/, unique).define('CODE', /([^\u0000]*)/);
 
-    .when('EcmaScript6=$CODE', (ctx, code, next) => {
-      es6_code = code;
-      next();
-    })
+module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
-    .then('EcmaScript5=$CODE', (ctx, expected_es5_code, next) => {
-      const result = babel.transform(es6_code, {
-        filename: case_description,
-        compact: false,
-      });
+  .given('I need to transpile $CASE', (ctx, description) => {
+    ctx.state.description = description;
+  })
 
-      const actual_es5_code = result.code;
+  .when('EcmaScript6=$CODE', (ctx, code) => {
+    ctx.state.code = code;
+  })
 
-      if (expected_es5_code.trim() != actual_es5_code.trim()) throw new Error(['transpile fail on ' + case_description, 'expected:', expected_es5_code, 'actual', actual_es5_code].join('\n'));
+  .then('EcmaScript5=$CODE', (ctx, expected) => {
+    const { description, code } = ctx.state;
+    const actual = babel.transform(code, { filename: description, compact: false }).code;
+    assert.equal(actual.trim(), expected.trim());
+  });
 
-      next();
-    });
-
-  function unique(key, next) {
-    if (Object.keys(cases).indexOf(key) >= 0) return next(new Error('case: ' + key + ' is not unique'));
-    cases[key] = key;
-    next(null, key);
-  }
-
-  return library;
-})();
+function unique(key, next) {
+  if (cases.has(key)) return next(new Error(`case: ${key} is not unique`));
+  cases.add(key);
+  next(null, key);
+}

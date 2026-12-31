@@ -1,56 +1,39 @@
+const assert = require('node:assert');
+const { setTimeout: delay } = require('node:timers/promises');
 const Yadda = require('yadda');
-const English = Yadda.localisation.English;
-const Dictionary = Yadda.Dictionary;
-const assert = require('assert');
 
-module.exports = (function () {
-  let wall;
-  const dictionary = new Dictionary().define('NUM', /(\d+)/);
-  const library = English.localise(new Yadda.ContextParamLibrary(dictionary))
+const { English } = Yadda.localisation;
 
-    .given('a $NUM foot wall', (ctx, height) => {
-      return new Promise(function (resolve, reject) {
-        setTimeout(function () {
-          wall = new Wall();
-          resolve(true);
-        }, 100);
-      });
-    })
+const dictionary = new Yadda.Dictionary().define('NUM', /(\d+)/, Yadda.converters.integer);
 
-    .given('$NUM green $ITEMS are standing on the wall', (ctx, number_of_items, item_type) => {
-      return new Promise(function (resolve, reject) {
-        setTimeout(function () {
-          wall.items = number_of_items;
-          resolve(true);
-        }, 100);
-      });
-    })
-
-    .when('$NUM green $ITEM accidentally falls', (ctx, number_of_falling_items, item_type) => {
-      return new Promise(function (resolve, reject) {
-        setTimeout(function () {
-          wall.fall(number_of_falling_items);
-          resolve(true);
-        }, 100);
-      });
-    })
-
-    .then('there (?:are|are still) $NUM green $ITEMS standing on the wall', (ctx, number_of_items, item_type) => {
-      return new Promise(function (resolve, reject) {
-        assert.equal(number_of_items, wall.items);
-        resolve(true);
-      });
-    });
-
-  const Wall = function (items) {
+class Wall {
+  constructor(items = 0) {
     this.items = items;
-    this.fall = function (n) {
-      this.items -= n;
-    };
-    this.returned = function () {
-      this.items++;
-    };
-  };
+  }
 
-  return library;
-})();
+  fall(n) {
+    this.items -= n;
+  }
+}
+
+// Steps may be async functions, or return a promise
+module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
+
+  .given('a $NUM foot wall', async (ctx, height) => {
+    await delay(100);
+    ctx.state.wall = new Wall();
+  })
+
+  .given('$NUM green $ITEMS are standing on the wall', async (ctx, number_of_items, item_type) => {
+    await delay(100);
+    ctx.state.wall.items = number_of_items;
+  })
+
+  .when('$NUM green $ITEM accidentally falls', async (ctx, number_of_falling_items, item_type) => {
+    await delay(100);
+    ctx.state.wall.fall(number_of_falling_items);
+  })
+
+  .then('there (?:are|are still) $NUM green $ITEMS standing on the wall', async (ctx, number_of_items, item_type) => {
+    assert.equal(ctx.state.wall.items, number_of_items);
+  });

@@ -1,24 +1,16 @@
+const assert = require('node:assert');
 const Yadda = require('yadda');
-const English = Yadda.localisation.English;
-const Dictionary = Yadda.Dictionary;
-const parse = require('csv-parse');
-const assert = require('assert');
 
-module.exports = (function () {
-  let poem;
-  const dictionary = new Dictionary().define('NUM', /(\d+)/, Yadda.converters.integer).define('poem', /([^\u0000]*)/);
+const { English } = Yadda.localisation;
 
-  const library = English.localise(new Yadda.ContextParamLibrary(dictionary))
+const dictionary = new Yadda.Dictionary().define('NUM', /(\d+)/, Yadda.converters.integer).define('poem', /([^\u0000]*)/);
 
-    .define('Good Times\n$poem', (ctx, _poem, next) => {
-      poem = _poem;
-      next();
-    })
+module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
-    .define('Has $NUM verses', (ctx, verses, next) => {
-      assert(poem.split(/\n\n/).length === 2);
-      next();
-    });
+  .define('Good Times\n$poem', (ctx, poem) => {
+    ctx.state.poem = poem;
+  })
 
-  return library;
-})();
+  .define('Has $NUM verses', (ctx, verses) => {
+    assert.equal(ctx.state.poem.split(/\n\n/).length, verses);
+  });

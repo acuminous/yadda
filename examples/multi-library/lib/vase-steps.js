@@ -1,27 +1,20 @@
+const assert = require('node:assert');
 const Yadda = require('yadda');
-const English = Yadda.localisation.English;
-const assert = require('assert');
 const dictionary = require('./dictionary');
 const Wall = require('./Wall');
 
-module.exports = (function () {
-  let wall;
-  const library = English.localise(new Yadda.ContextParamLibrary(dictionary))
+const { English } = Yadda.localisation;
 
-    .given('$NUM green vases are standing on the wall', (ctx, number_of_vases, next) => {
-      wall = new Wall(number_of_vases);
-      next();
-    })
+module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
-    .when('$NUM green vase accidentally falls', (ctx, number_of_falling_vases, next) => {
-      wall.fall(number_of_falling_vases);
-      next();
-    })
+  .given('$NUM green vases are standing on the wall', (ctx, number_of_vases) => {
+    ctx.state.wall = new Wall(number_of_vases);
+  })
 
-    .then('there (?:are|are still) $NUM green vases standing on the wall', (ctx, number_of_vases, next) => {
-      assert.equal(number_of_vases, wall.items);
-      next();
-    });
+  .when('$NUM green vase accidentally falls', (ctx, number_of_falling_vases) => {
+    ctx.state.wall.fall(number_of_falling_vases);
+  })
 
-  return library;
-})();
+  .then('there (?:are|are still) $NUM green vases standing on the wall', (ctx, number_of_vases) => {
+    assert.equal(ctx.state.wall.items, number_of_vases);
+  });

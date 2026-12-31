@@ -9,8 +9,9 @@ new Yadda.FeatureFileSearch('features').each((file) => {
     const yadda = Yadda.createInstance([csvLibrary, poemLibrary]);
 
     scenarios(feature.scenarios, (scenario) => {
+      const state = {};
       steps(scenario.steps, (step, done) => {
-        yadda.run(step, done);
+        yadda.run(step, { state }, done);
       });
     });
   });

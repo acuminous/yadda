@@ -9,6 +9,10 @@
 
 Yadda brings _true_ BDD to JavaScript test frameworks such as [node:test](https://nodejs.org/api/test.html), [Mocha](https://mochajs.org/) and [Jasmine](https://jasmine.github.io/). By _true_ BDD we mean that the ordinary language (e.g. English) steps are **mapped to code**, rather than merely decorating it. This matters because just like comments the decorative steps used by tools such as Jasmine and Mocha can fall out of date and are a form of duplication.
 
+## Before You Write a Feature
+
+Read [Best Practices](docs/best-practices.md) before writing a feature or step library. This applies to coding agents as well as people. The [best practices example](examples/best-practices) shows them applied to a complete suite. Both ship with the package, so once installed you can find them under `node_modules/yadda`.
+
 ## Why Yadda?
 
 - **Mature and stable.** Yadda has been around since 2012 and its API has long since settled. It's battle-tested in real-world suites.
@@ -165,7 +169,7 @@ node --test
 
 ## Examples
 
-The [examples](examples) directory demonstrates every key feature and how to integrate Yadda with common test runners. To run one:
+The [examples](examples) directory demonstrates every key feature and how to integrate Yadda with common test runners. Start with [best-practices](examples/best-practices) for the recommended structure and style. To run one:
 
 ```
 git clone https://github.com/acuminous/yadda.git

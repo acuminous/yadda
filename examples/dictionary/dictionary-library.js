@@ -1,41 +1,33 @@
+const assert = require('node:assert');
 const Yadda = require('yadda');
-const English = Yadda.localisation.English;
-const Dictionary = Yadda.Dictionary;
-const converters = Yadda.converters;
-const assert = require('assert');
 
-module.exports = (function () {
-  const dictionary = new Dictionary()
-    .define('integer', /(\d+)/, converters.integer)
-    .define('float', /(\d+.\d+)/, converters.float)
-    .define('date', /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)/, converters.date)
-    .define('period', /(\d+) (days|months|years)/, function (quantity, units, cb) {
-      cb(null, { quantity: parseInt(quantity), units: units });
-    });
-  const library = English.localise(new Yadda.ContextParamLibrary(dictionary))
+const { English } = Yadda.localisation;
+const { converters } = Yadda;
 
-    .define('Expect $integer to be an integer', (ctx, i, next) => {
-      assert.equal(typeof i, 'number');
-      assert(i % 1 === 0);
-      next();
-    })
+const dictionary = new Yadda.Dictionary()
+  .define('integer', /(\d+)/, converters.integer)
+  .define('float', /(\d+\.\d+)/, converters.float)
+  .define('date', /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)/, converters.date)
+  .define('period', /(\d+) (days|months|years)/, (quantity, units, cb) => {
+    cb(null, { quantity: parseInt(quantity, 10), units });
+  });
 
-    .define('Expect $float to be a float', (ctx, f, next) => {
-      assert.equal(typeof f, 'number');
-      assert(f % 1 !== 0);
-      next();
-    })
+module.exports = English.localise(new Yadda.ContextParamLibrary(dictionary))
 
-    .define('Expect $date to be a date', (ctx, d, next) => {
-      assert.equal(Object.prototype.toString.call(d), '[object Date]');
-      next();
-    })
+  .define('Expect $integer to be an integer', (ctx, i) => {
+    assert(Number.isInteger(i));
+  })
 
-    .define('Expect $period to have a quantity of $integer and units of $units', (ctx, period, quantity, units, next) => {
-      assert.equal(period.quantity, quantity);
-      assert.equal(period.units, units);
-      next();
-    });
+  .define('Expect $float to be a float', (ctx, f) => {
+    assert.equal(typeof f, 'number');
+    assert(!Number.isInteger(f));
+  })
 
-  return library;
-})();
+  .define('Expect $date to be a date', (ctx, d) => {
+    assert(d instanceof Date);
+  })
+
+  .define('Expect $period to have a quantity of $integer and units of $units', (ctx, period, quantity, units) => {
+    assert.equal(period.quantity, quantity);
+    assert.equal(period.units, units);
+  });
