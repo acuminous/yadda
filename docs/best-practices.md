@@ -260,7 +260,7 @@ communicates considerably more than a pattern containing an anonymous regular ex
 
 makes the purpose of the captured value immediately apparent.
 
-Dictionary terms make patterns easier to read and more specific, reducing the likelihood of unrelated steps matching the same text. Use meaningful domain names for dictionary terms rather than generic captures wherever possible. This supports [Rule 4: Make the automation fit the language](#rule-4-make-the-automation-fit-the-language).
+Dictionary terms make patterns easier to read and more specific, reducing the likelihood of unrelated steps matching the same text. Use meaningful domain names for dictionary terms rather than generic captures wherever possible. Where trailing text would be a mistake, end the pattern with `$` to match it [exactly](step-libraries.md#exact-matching). This supports [Rule 4: Make the automation fit the language](#rule-4-make-the-automation-fit-the-language).
 
 ## Rule 5: Use dictionaries as a domain vocabulary
 

@@ -116,7 +116,26 @@ English.localise(new ContextParamLibrary())
   .given('a user called $name', (ctx, name) => {});
 ```
 
-All of the above are equivalent.
+An undefined term such as `$name` matches any text. [Define it](dictionaries.md) if you need something more specific.
+
+## Exact Matching
+
+Signatures are deliberately loose. A step may continue after the end of the signature, so `a user called bob` also matches "Given a user called bob and some trailing text". When several signatures match a step, Yadda picks the closest.
+
+If trailing text would be a mistake, end the signature with `$`:
+
+```js
+import Yadda from 'yadda';
+
+const { ContextParamLibrary, localisation: { English } } = Yadda;
+
+English.localise(new ContextParamLibrary())
+  .given('a user called bob$', (ctx) => {});
+```
+
+- An [undefined term](dictionaries.md#undefined-terms) at the end of a signature still matches any trailing text. Define the term to restrict it.
+- Signatures are regular expressions, so escape special characters to match them literally, e.g. `'the price is 5\\.00$'`.
+- Steps defined with `given`, `when` and `then` must match from the start. Those added with `define` can match part way through a step, unless the signature starts with `^`.
 
 ## Multiline Steps
 

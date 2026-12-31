@@ -2,6 +2,23 @@
 
 Dictionaries simplify steps, let you re-use regular expressions, and convert parameters to whatever type you need. They are one of the features that most sets Yadda apart from Gherkin-based tools: a dictionary term can not only _match_ text but also _transform_ or even _source_ the resulting value.
 
+## Undefined Terms
+
+You don't have to define a term before using it. An undefined term matches any text on a single line, so `$name` is a more expressive way of writing `(.+)`:
+
+```js
+import Yadda from 'yadda';
+
+const { ContextParamLibrary, localisation: { English } } = Yadda;
+
+const library = English.localise(new ContextParamLibrary())
+  .given('a user called $name', (ctx, name) => {
+    // Code goes here
+  });
+```
+
+If that matches too much, define the term with a more specific pattern.
+
 ## Simple Definitions
 
 ```js
