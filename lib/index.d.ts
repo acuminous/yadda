@@ -73,7 +73,8 @@ declare namespace Yadda {
      * passed to every step, after adding any missing properties from the
      * interpreter context, and setting `context.step` to the current step.
      * Pass the same object to each run of the same scenario, and a new one for
-     * each scenario. Omit `next` for a synchronous run.
+     * each scenario. Omit `next` for a synchronous run, in
+     * which case an asynchronous step causes an error.
      */
     yadda(scenario: Step | Step[], next: Callback): void;
     yadda(scenario: Step | Step[], context?: object, next?: Callback): void;

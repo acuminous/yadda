@@ -1,9 +1,8 @@
 module.exports = function () {
   let tally = 0;
 
-  this.count = (next) => {
+  this.count = () => {
     tally++;
-    next && next();
   };
 
   this.total = () => tally;

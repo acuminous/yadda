@@ -47,6 +47,29 @@ When steps from different libraries match equally well, Yadda prefers the librar
 
 You can also turn affinity off, using `createInstance(libraries, {}, { affinity: 'none' })`. See [Library Affinity](step-libraries.md#library-affinity).
 
+## Asynchronous steps require a callback
+
+In 3.x, if you called `run` without a callback, Yadda did not wait for asynchronous steps. Later steps could run too soon, and failures could be missed or reported confusingly. In 4.0 Yadda throws an error naming the step, e.g.
+
+```
+Step [slow] returns a promise, but run() was called without a callback. Pass a callback to wait for asynchronous steps, e.g. yadda.run(steps, context, callback)
+```
+
+**Who is affected:** anyone who calls `run` without a callback, and has a step that returns a promise, uses an asynchronous converter, or declares one more parameter than it needs. Yadda assumes the extra parameter is a callback, even if the step does not use it:
+
+```js
+library.define('an unused parameter', (ctx, unused) => {});
+library.define('an optional callback', (ctx, next) => { if (next) next(); });
+```
+
+**What to do:** if the step is asynchronous, pass a callback to `run`. With a plugin, this also means declaring `done`:
+
+```js
+steps(scenario, (step, done) => yadda.run(step, ctx, done));
+```
+
+If the step is synchronous, remove the extra parameter, or define the step with `{ mode: 'sync' }`.
+
 ## The macro context has been removed
 
 `define`, `given`, `when` and `then` accepted a context as their third argument, which was only visible to that step. The options have taken its place.
