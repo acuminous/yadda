@@ -183,7 +183,7 @@ describe('Shared context', () => {
 
   it('should report a fourth argument', () => {
     const library = English.localise(new ContextParamLibrary());
-    const message = 'Step [foo] was defined with four arguments. The context argument has been dropped in Yadda 4.0.0. See the upgrade guide for more details';
+    const message = 'Step [foo] was defined with four arguments. The context argument was dropped in Yadda 4.0.0. See the upgrade guide for more details';
     throws(() => library.define('foo', () => {}, {}, { mode: 'async' }), { message });
     throws(() => library.define(['foo', 'bar'], () => {}, undefined, {}), { message });
     throws(() => library.given('foo', () => {}, {}, { mode: 'async' }), /was defined with four arguments/);
