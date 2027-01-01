@@ -24,7 +24,7 @@ If that matches too much, define the term with a more specific pattern.
 ```js
 import Yadda from 'yadda';
 
-const { Dictionary, ContextParamLibrary, converters, localisation: { English } } = Yadda;
+const { Dictionary, ContextParamLibrary, localisation: { English } } = Yadda;
 
 const dictionary = new Dictionary().define('gender', /(male|female)/);
 

@@ -218,7 +218,7 @@ The implementation exists to support the specification, not to dictate it. The t
 
 A single step library may be convenient initially, but it becomes increasingly difficult to manage as the suite grows. Split steps into coherent libraries based on domain, capability or application layer.
 
-Yadda's library resolution provides another useful property: where otherwise ambiguous step patterns exist in different libraries, Yadda prefers the library that was most recently used. This means similar business-language steps can have different implementations in different libraries without necessarily causing a step clash. Use this deliberately rather than relying on accidental precedence.
+Yadda's library resolution provides another useful property: where otherwise ambiguous step patterns exist in different libraries, Yadda prefers the library used by the previous step of the same scenario, which it recognises by the context. The first step of a scenario has no previous step, so gets no preference (see [Library Affinity](step-libraries.md#library-affinity)). This means similar business-language steps can have different implementations in different libraries without necessarily causing a step clash. Use this deliberately rather than relying on accidental precedence.
 
 ## Rule 2: Load only the libraries you need
 

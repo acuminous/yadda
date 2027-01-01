@@ -85,6 +85,7 @@ new FeatureFileSearch('./test/features').each((file) => { /* ... */ });
 | Method | Description |
 |---|---|
 | `.each(iterator)` | Invokes `iterator(file)` for every `.feature` file found under the path. |
+| `.list()` | Returns an array of the `.feature` files found under the path. |
 
 ## FeatureParser
 
@@ -109,6 +110,15 @@ const feature = new parsers.FeatureParser([options]).parse(text, [next]);
 ```
 
 `source` says where each part of the feature came from. `source.steps` holds the line of each of the scenario's steps, including any from a background. `file` is only present when parsing from a file.
+
+### Other parsers
+
+| Parser | Description |
+|---|---|
+| `parsers.FeatureFileParser` | As `FeatureParser`, but `parse` takes the path of a feature file instead of its text. |
+| `parsers.MarkdownFeatureParser` | Parses the text of a [markdown feature](feature-files.md#markdown-feature-files). |
+| `parsers.MarkdownFeatureFileParser` | As `MarkdownFeatureParser`, but `parse` takes the path of a markdown feature file. |
+| `parsers.StepParser` | Parses text containing only steps, and returns them as an array of strings. |
 
 ## EventBus
 
