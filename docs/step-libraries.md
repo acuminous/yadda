@@ -269,7 +269,7 @@ When more than one library can interpret a step, Yadda scores the candidates and
 
 If steps from different libraries match equally well, Yadda prefers the library used by the previous step of the scenario. The first step of a scenario has no previous step, so Yadda reports it as ambiguous.
 
-Yadda recognises a scenario by its context, so when running a scenario a step at a time, pass the same context to each step, and a new one for each scenario. See [Managing State](managing-state.md#one-context-per-scenario).
+Yadda recognises a scenario by its context, so when running a scenario a step at a time, pass the same context to each step, and a new one for each scenario. If you create a new context for every step, Yadda treats each step as the first of a scenario, so affinity has no effect and equally good matches are reported as ambiguous. See [Managing State](managing-state.md#one-context-per-scenario).
 
 If you would rather equally good matches were always reported as ambiguous, turn affinity off:
 

@@ -22,7 +22,8 @@
     "!examples/**/package-lock.json",
     "!examples/**/test-results",
     "!examples/**/playwright-report",
-    "AGENTS.md"
+    "AGENTS.md",
+    "CHANGELOG.md"
   ],
   "devDependencies": {
     "@biomejs/biome": "^2.5.8",

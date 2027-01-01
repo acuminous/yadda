@@ -1,6 +1,6 @@
 // Type definitions for Yadda 4.0
 // Yadda has zero runtime dependencies. These hand-written definitions cover
-// the public API reached through `require('yadda')`.
+// the public API of the `yadda` package.
 
 export = Yadda;
 
